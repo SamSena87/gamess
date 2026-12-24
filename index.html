@@ -141,7 +141,7 @@
     }
     .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
 
-    /* Diálogo compacto no TOPO (Fase 1) */
+    /* Diálogo compacto no TOPO */
     .dialog-panel {
       position: absolute;
       top: 46px;
@@ -203,8 +203,8 @@
       align-self: flex-end;
     }
 
-    /* Botão flutuante para ir da Fase 2 para a Fase 3 */
-    .stage2-next {
+    /* Botão flutuante para próximas fases */
+    .stage-next-btn {
       position: absolute;
       bottom: 18px;
       left: 50%;
@@ -222,7 +222,7 @@
       cursor: pointer;
       box-shadow: 0 4px 0 #000;
     }
-    .stage2-next.active { display: block; }
+    .stage-next-btn.active { display: block; }
 
     /* Fase 3: Chat WhatsApp Retrô */
     .chat-overlay {
@@ -394,7 +394,7 @@
       </div>
     </div>
 
-    <button type="button" class="stage2-next" id="btnToStage3" onclick="startStage3()">Ir para a Fase 3: WhatsApp →</button>
+    <button type="button" class="stage-next-btn" id="btnNextStage" onclick="avancarFase()"></button>
 
     <!-- Fase 3: Chat WhatsApp Retrô -->
     <div class="chat-overlay" id="chatOverlay">
@@ -435,7 +435,7 @@
     const dialogTextEl = document.getElementById('dialogText');
     const optionsBox = document.getElementById('optionsBox');
     const btnMute = document.getElementById('btnMute');
-    const btnToStage3 = document.getElementById('btnToStage3');
+    const btnNextStage = document.getElementById('btnNextStage');
     const chatOverlay = document.getElementById('chatOverlay');
     const chatContact = document.getElementById('chatContact');
     const chatMessages = document.getElementById('chatMessages');
@@ -451,6 +451,9 @@
     let foundEachOther = false;
     let frame = 0;
     let celebrationParticles = [];
+
+    // Cutscene do beijo na Fase 4
+    let showKissCutscene = false;
 
     window.escolherPersonagem = function(nome) {
       chosenChar = nome;
@@ -497,6 +500,8 @@
 
     const recepcaoImg = loadImageWithFallback(['recepcao.jpg', 'recepcao.jpeg', 'recepcao.png']);
     const refeitorioImg = loadImageWithFallback(['refeitorio.2.jpeg', 'refeitorio.2.jpg', 'refeitorio.png']);
+    const consultorioImg = loadImageWithFallback(['consultorio.jpg', 'consultorio.jpeg', 'consultorio.png']);
+    const beijoImg = loadImageWithFallback(['beijo.jpg', 'beijo.jpeg', 'beijo.png']);
 
     let samSheet = null;
     let sarahSheet = null;
@@ -637,8 +642,9 @@
       dialogOpen = false;
       foundEachOther = false;
       dialogPanel.classList.remove('active');
-      btnToStage3.classList.remove('active');
+      btnNextStage.classList.remove('active');
       chatOverlay.classList.remove('active');
+      showKissCutscene = false;
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
       player.x = 740; player.y = GROUND_Y; player.facing = -1;
@@ -653,8 +659,9 @@
       dialogOpen = false;
       foundEachOther = false;
       dialogPanel.classList.remove('active');
-      btnToStage3.classList.remove('active');
+      btnNextStage.classList.remove('active');
       chatOverlay.classList.remove('active');
+      showKissCutscene = false;
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
 
@@ -675,7 +682,7 @@
       rightLabel.textContent = '❤️ 0 / 3';
     }
 
-    // === FASE 3: WHATSAPP, CURTIDAS, SARCASMO E FOFOCAS ===
+    // === FASE 3: WHATSAPP ===
     const chatRounds = [
       {
         incoming: 'Não acredito no que acabei de ver aqui no trabalho... senta que lá vem fofoca 👀',
@@ -716,13 +723,14 @@
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    window.startStage3 = function() {
+    function startStage3() {
       stage = 3;
       dialogOpen = false;
       foundEachOther = false;
       dialogPanel.classList.remove('active');
-      btnToStage3.classList.remove('active');
+      btnNextStage.classList.remove('active');
       chatOverlay.classList.add('active');
+      showKissCutscene = false;
 
       const other = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
       chatContact.textContent = `💬 ${other} • online`;
@@ -736,7 +744,7 @@
 
       addChatMsg('A conversa saiu do trabalho e virou a melhor parte do dia...', 'sys');
       setTimeout(() => showChatRound(), 400);
-    };
+    }
 
     function updateChatBar(pct) {
       chatBar.style.width = pct + '%';
@@ -752,8 +760,8 @@
         btn.className = 'reply-btn';
         btn.style.textAlign = 'center';
         btn.style.borderColor = '#f4c542';
-        btn.textContent = '↺ Jogar desde a Fase 1';
-        btn.onclick = () => setupStage1();
+        btn.textContent = 'Ir para a Fase 4: O Consultório →';
+        btn.onclick = () => startStage4();
         chatReplies.appendChild(btn);
         playTone(880, 0.28, 'triangle', 0.08);
         return;
@@ -784,6 +792,101 @@
       });
     }
 
+    // === FASE 4: CONSULTÓRIO ODONTOLÓGICO ===
+    const consultorioSteps = [
+      {
+        type: 'dialog',
+        speaker: 'Sam',
+        text: 'Nossa... lembra desse consultório da empresa? Quando a gente entrou aqui, o coração parecia que ia sair pela boca...'
+      },
+      {
+        type: 'dialog',
+        speaker: 'Sarah',
+        text: 'Como vou esquecer? A gente trancou a porta, ninguém vendo, o silêncio... e de repente, não deu mais para disfarçar.'
+      },
+      {
+        type: 'dialog',
+        speaker: 'Sam',
+        text: 'Foi o nosso momento. O primeiro beijo de verdade... carinhoso, cúmplice... inesquecível.'
+      },
+      {
+        type: 'dialog',
+        speaker: 'Sarah',
+        text: 'Foi o dia em que tudo mudou para sempre. A nossa história começou a ser escrita de verdade aqui... ❤️'
+      }
+    ];
+    let consultorioIdx = 0;
+
+    function startStage4() {
+      stage = 4;
+      dialogOpen = false;
+      foundEachOther = false;
+      showKissCutscene = false;
+      dialogPanel.classList.remove('active');
+      btnNextStage.classList.remove('active');
+      chatOverlay.classList.remove('active');
+
+      player.name = chosenChar;
+      npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
+
+      player.x = 120;
+      player.y = GROUND_Y;
+      player.facing = 1;
+
+      // NPC perto da cadeira odontológica à direita
+      npc.x = 690;
+      npc.y = GROUND_Y;
+
+      stageLabel.textContent = 'Fase 4: O Consultório Odontológico';
+      rightLabel.textContent = `Vá até ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'} ◀`;
+    }
+
+    function openConsultorioDialog() {
+      if (dialogOpen || foundEachOther) return;
+      dialogOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      consultorioIdx = 0;
+      renderConsultorioStep();
+      dialogPanel.classList.add('active');
+    }
+
+    function renderConsultorioStep() {
+      const step = consultorioSteps[consultorioIdx];
+      speakerEl.textContent = step.speaker;
+      dialogTextEl.textContent = step.text;
+      optionsBox.innerHTML = '';
+
+      const btn = document.createElement('button');
+      btn.className = 'next-btn';
+      const isLast = consultorioIdx >= consultorioSteps.length - 1;
+      btn.textContent = isLast ? 'Compartilhar esse momento ❤️' : 'Continuar ▶';
+      btn.onclick = () => {
+        playTone(587, 0.08, 'square', 0.04);
+        if (isLast) {
+          dialogPanel.classList.remove('active');
+          showKissCutscene = true;
+          foundEachOther = true;
+          spawnHeartsBurst(canvas.width / 2, canvas.height / 2 - 40);
+          btnNextStage.textContent = 'Ir para a Fase 5: A Praça à Tarde →';
+          btnNextStage.classList.add('active');
+        } else {
+          consultorioIdx++;
+          renderConsultorioStep();
+        }
+      };
+      optionsBox.appendChild(btn);
+    }
+
+    function avancarFase() {
+      if (stage === 2) startStage3();
+      else if (stage === 4) {
+        // Fase 5 será a Praça à Tarde!
+        alert('Cenário da Fase 5 (A Praça à Tarde) em breve!');
+        setupStage1();
+      }
+    }
+
+    // === DIÁLOGOS FASE 1 ===
     const recepcaoSteps = [
       { type: 'dialog', speaker: 'Narrador', text: 'Todo dia era a mesma coisa: bom dia, crachá na catraca e tchau. Dois desconhecidos... até aquela conversa aleatória.' },
       { type: 'dialog', speaker: 'Sarah', text: 'Ei! Rápido antes de você ir embora: numa luta de verdade, quem leva a melhor?' },
@@ -815,8 +918,8 @@
     let stepIndex = 0;
 
     function spawnHeartsBurst(x, y) {
-      for (let i = 0; i < 12; i++) {
-        celebrationParticles.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 6 - 2, life: 60 + Math.random() * 30 });
+      for (let i = 0; i < 18; i++) {
+        celebrationParticles.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 6 - 2, life: 60 + Math.random() * 40 });
       }
     }
 
@@ -868,11 +971,12 @@
       if (!gameStarted) return;
       if (stage === 1) startStage2();
       else if (stage === 2) startStage3();
+      else if (stage === 3) startStage4();
       else setupStage1();
     };
 
     window.addEventListener('keydown', (e) => {
-      if (!gameStarted || dialogOpen || stage === 3) return;
+      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene) return;
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); keys.jump = true; }
@@ -885,7 +989,7 @@
 
     function bindBtn(id, key) {
       const el = document.getElementById(id);
-      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen && stage !== 3) keys[key] = true; };
+      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen && stage !== 3 && !showKissCutscene) keys[key] = true; };
       const up = (e) => { e.preventDefault(); keys[key] = false; };
       el.addEventListener('touchstart', down, { passive: false });
       el.addEventListener('touchend', up, { passive: false });
@@ -932,7 +1036,7 @@
         pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.15; pt.life--;
         if (pt.life <= 0) celebrationParticles.splice(i, 1);
       }
-      if (!gameStarted || dialogOpen || stage === 3) return;
+      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene) return;
 
       if (!foundEachOther) {
         const speed = 5.2;
@@ -964,10 +1068,15 @@
         rightLabel.textContent = `❤️ ${count} / ${hearts.length}`;
         if (Math.abs(player.x - npc.x) < 130 && count === hearts.length && !foundEachOther) {
           foundEachOther = true;
-          btnToStage3.classList.add('active');
+          btnNextStage.textContent = 'Ir para a Fase 3: WhatsApp →';
+          btnNextStage.classList.add('active');
           playTone(880, 0.25, 'triangle', 0.08);
           spawnHeartsBurst(npc.x + 52, npc.y - 60);
         }
+      }
+
+      if (stage === 4 && !foundEachOther && Math.abs(player.x - npc.x) < 110) {
+        openConsultorioDialog();
       }
     }
 
@@ -975,7 +1084,31 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (stage === 3) return;
 
-      const bg = stage === 1 ? recepcaoImg : refeitorioImg;
+      if (stage === 4 && showKissCutscene && beijoImg.complete && beijoImg.naturalWidth > 0) {
+        ctx.drawImage(beijoImg, 0, 0, canvas.width, canvas.height);
+        celebrationParticles.forEach(pt => drawHeart(pt.x, pt.y, 11));
+        if (Math.sin(frame * 0.05) > 0) {
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillRect(190, 420, 580, 70);
+          ctx.strokeStyle = '#f4c542';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(190, 420, 580, 70);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 18px Courier New';
+          ctx.textAlign = 'center';
+          ctx.fillText('❤️ Um beijo inesquecível... o começo de tudo! ❤️', canvas.width / 2, 452);
+          ctx.font = '13px Courier New';
+          ctx.fillStyle = '#ffd1dc';
+          ctx.fillText('Nesse consultório, a nossa cumplicidade virou amor.', canvas.width / 2, 475);
+          ctx.textAlign = 'left';
+        }
+        return;
+      }
+
+      let bg = recepcaoImg;
+      if (stage === 2) bg = refeitorioImg;
+      else if (stage === 4) bg = consultorioImg;
+
       if (bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
       else { ctx.fillStyle = '#2d2342'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 
@@ -983,18 +1116,21 @@
       if (!foundEachOther) {
         ctx.beginPath(); ctx.ellipse(player.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
       }
-      if (stage === 1) {
+      if (stage === 1 || stage === 4) {
         ctx.beginPath(); ctx.ellipse(npc.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
       }
 
       if (stage === 1 && !dialogOpen && !recepcaoDone && gameStarted) {
         drawHeart(npc.x, npc.y - npc.h - 20 + Math.sin(frame * 0.1) * 5, 14);
       }
+      if (stage === 4 && !dialogOpen && !foundEachOther) {
+        drawHeart(npc.x, npc.y - npc.h - 20 + Math.sin(frame * 0.1) * 5, 16);
+      }
       if (stage === 2) {
         hearts.forEach((h, idx) => { if (!h.collected) drawHeart(h.x, h.y + Math.sin(frame * 0.08 + idx) * 7, 18); });
       }
 
-      if (stage === 1 || !bandejaSheet) {
+      if (stage === 1 || stage === 4 || !bandejaSheet) {
         const activeSheet = player.name === 'Sam' ? samSheet : sarahSheet;
         const npcSheet = player.name === 'Sam' ? sarahSheet : samSheet;
         drawRegion(npcSheet, POSES[(foundEachOther || dialogOpen) ? 'jump' : 'idle'], npc.x, npc.y, npc.w, npc.h, false);
