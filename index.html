@@ -18,23 +18,88 @@
       padding: 10px 8px 18px;
     }
 
-    <div class="lock-screen" id="lockScreen">
-    <div class="arcade-stage">
-      <div class="crt-content">
-        <div>
-          <div class="countdown-label">LIBERA À MEIA-NOITE</div>
-          <div class="countdown-box" id="countdownTimer">00:00:00</div>
-        </div>
-        <canvas class="dance-canvas" id="danceCanvas" width="520" height="155"></canvas>
-        <div class="lock-hint blink">INSERT COIN • 00:00 ✨</div>
-      </div>
-    </div>
-  </div>
-        <canvas class="dance-canvas" id="danceCanvas" width="520" height="155"></canvas>
-        <div class="lock-hint blink">INSERT COIN • 00:00 ✨</div>
-      </div>
-    </div>
-  </div>
+    /* === TELA DE BLOQUEIO / FLIPERAMA REAL EM PIXEL ART === */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: #05050a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 8px;
+    }
+    .lock-screen.hidden { display: none !important; }
+    .arcade-stage {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000 url('fliperama.jpg') center / cover no-repeat;
+      border: 3px solid #222;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    /* Área exata da tela CRT preta no centro do gabinete */
+    .crt-content {
+      position: absolute;
+      top: 23%;
+      left: 31%;
+      width: 38%;
+      height: 41%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 6px 4px;
+    }
+    .countdown-label {
+      font-size: clamp(7px, 1.1vw, 12px);
+      color: #00f0ff;
+      letter-spacing: 1px;
+      text-shadow: 0 0 6px rgba(0, 240, 255, 0.7);
+    }
+    .countdown-box {
+      font-size: clamp(16px, 3.2vw, 34px);
+      font-weight: bold;
+      color: #ffe066;
+      text-shadow: 0 0 10px rgba(255, 224, 102, 0.85);
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+    .dance-canvas {
+      display: block;
+      width: 100%;
+      height: 60%;
+      image-rendering: pixelated;
+    }
+    .lock-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .lock-hint {
+      font-size: clamp(6px, 0.95vw, 10px);
+      color: #ffd1dc;
+      letter-spacing: 1px;
+    }
+    .lock-audio-btn {
+      background: rgba(0,0,0,0.65);
+      border: 1px solid #f4c542;
+      color: #fff;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: clamp(7px, 1vw, 11px);
+      cursor: pointer;
+    }
+    .blink { animation: blinkAnim 1.2s infinite; }
+    @keyframes blinkAnim {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.35; }
+    }
 
     /* === JOGO === */
     .game-wrap {
@@ -337,7 +402,7 @@
     }
     .reply-btn:hover, .reply-btn:active { background: #25d366; color: #0b141a; }
 
-    /* Fase 5: Mini Jogo da Memória (sem nomes embaixo, com rostos reais) */
+    /* Fase 5: Mini Jogo da Memória */
     .memory-overlay {
       position: absolute;
       inset: 0;
@@ -432,21 +497,22 @@
   </style>
 </head>
 <body>
+  <!-- Trilha sonora em MP3 (coloque musica.mp3 na mesma pasta do GitHub) -->
+  <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+
   <!-- Tela de Bloqueio / Fliperama com Cronômetro -->
   <div class="lock-screen" id="lockScreen">
-    <div class="arcade-cabinet">
-      <div class="arcade-marquee">🕹️ SURPRESA PARA A SARAH ❤️</div>
-      <div class="arcade-screen">
-        <div class="arcade-sub">
-          Preparei algo bem especial com a nossa história em pixel art.<br />
-          Ele só vai abrir à meia-noite!
-        </div>
-        <div class="countdown-frame">
-          <div class="countdown-label">STAGE UNLOCKS IN:</div>
+    <div class="arcade-stage">
+      <div class="crt-content">
+        <div>
+          <div class="countdown-label">LIBERA À MEIA-NOITE</div>
           <div class="countdown-box" id="countdownTimer">00:00:00</div>
         </div>
         <canvas class="dance-canvas" id="danceCanvas" width="520" height="155"></canvas>
-        <div class="lock-hint blink">INSERT COIN • DISPONÍVEL À MEIA-NOITE ✨</div>
+        <div class="lock-bottom">
+          <div class="lock-hint blink">INSERT COIN • 00:00 ✨</div>
+          <button type="button" class="lock-audio-btn" id="lockAudioBtn" onclick="toggleMute()">🔊 Som</button>
+        </div>
       </div>
     </div>
   </div>
@@ -526,6 +592,9 @@
     const dctx = danceCanvas.getContext('2d');
     dctx.imageSmoothingEnabled = false;
 
+    const bgMusic = document.getElementById('bgMusic');
+    const lockAudioBtn = document.getElementById('lockAudioBtn');
+
     const coverEl = document.getElementById('cover');
     const stageLabel = document.getElementById('stageLabel');
     const rightLabel = document.getElementById('rightLabel');
@@ -582,11 +651,65 @@
       }
     };
 
+    // Controle de áudio (suporta musica.mp3 e cai para chiptune se não existir)
+    let audioCtx = null;
+    let musicTimer = null;
+    let isMuted = false;
+    let useMp3 = true;
+    let noteIdx = 0;
+    const melody = [330, 392, 523, 392, 440, 392, 330, 294, 262, 330, 392, 523, 494, 440, 392, 0];
+
+    bgMusic.addEventListener('error', () => { useMp3 = false; });
+
     window.toggleMute = function() {
       initAudio();
       isMuted = !isMuted;
-      btnMute.textContent = isMuted ? '🔇' : '🔊';
+      const icon = isMuted ? '🔇' : '🔊';
+      btnMute.textContent = icon;
+      lockAudioBtn.textContent = isMuted ? '🔇 Mudo' : '🔊 Som';
+      if (isMuted) {
+        bgMusic.pause();
+      } else {
+        startMusic();
+      }
     };
+
+    function initAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.16, type = 'triangle', vol = 0.06) {
+      if (isMuted || !audioCtx || freq <= 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function startMusic() {
+      if (isMuted) return;
+      if (useMp3 && bgMusic) {
+        bgMusic.volume = 0.5;
+        bgMusic.play().catch(() => {});
+        return;
+      }
+      if (musicTimer) return;
+      musicTimer = setInterval(() => {
+        if (!isMuted && gameStarted) {
+          playTone(melody[noteIdx], 0.22, 'triangle', 0.045);
+          noteIdx = (noteIdx + 1) % melody.length;
+        }
+      }, 280);
+    }
 
     function loadImageWithFallback(candidates, onLoaded) {
       const img = new Image();
@@ -684,44 +807,6 @@
       } catch (e) {
         return null;
       }
-    }
-
-    // Áudio chiptune
-    let audioCtx = null;
-    let musicTimer = null;
-    let isMuted = false;
-    let noteIdx = 0;
-    const melody = [330, 392, 523, 392, 440, 392, 330, 294, 262, 330, 392, 523, 494, 440, 392, 0];
-
-    function initAudio() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      } catch (e) {}
-    }
-
-    function playTone(freq, duration = 0.16, type = 'triangle', vol = 0.06) {
-      if (isMuted || !audioCtx || freq <= 0) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function startMusic() {
-      if (musicTimer) return;
-      musicTimer = setInterval(() => {
-        if (!isMuted && gameStarted) {
-          playTone(melody[noteIdx], 0.22, 'triangle', 0.045);
-          noteIdx = (noteIdx + 1) % melody.length;
-        }
-      }, 280);
     }
 
     const POSES = {
@@ -951,7 +1036,7 @@
       optionsBox.appendChild(btn);
     }
 
-    // === FASE 5: A PRAÇA + ESCONDE-ESCONDE NO ARBUSTO + CORAÇÕES + JOGO DA MEMÓRIA ===
+    // === FASE 5: A PRAÇA + ESCONDE-ESCONDE NO ARBUSTO + JOGO DA MEMÓRIA ===
     function startStage5() {
       stage = 5;
       foundEachOther = false;
@@ -1233,7 +1318,6 @@
       if (lockScreen.classList.contains('hidden')) return;
       dctx.clearRect(0, 0, danceCanvas.width, danceCanvas.height);
 
-      // Piso neon estilo fliperama
       dctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
       dctx.lineWidth = 2;
       dctx.beginPath();
@@ -1241,7 +1325,6 @@
       dctx.lineTo(480, 142);
       dctx.stroke();
 
-      // Alterna poses e pulinho no ritmo
       const beat = Math.floor(frame / 14) % 4;
       const bounceSam = Math.abs(Math.sin(frame * 0.14)) * -14;
       const bounceSarah = Math.abs(Math.sin(frame * 0.14 + 0.9)) * -14;
@@ -1250,14 +1333,9 @@
       const flipSam = beat >= 2;
       const flipSarah = beat < 2;
 
-      if (samSheet) {
-        drawRegionOn(dctx, samSheet, poseSam, 155, 142 + bounceSam, 98, 128, flipSam);
-      }
-      if (sarahSheet) {
-        drawRegionOn(dctx, sarahSheet, poseSarah, 365, 142 + bounceSarah, 98, 128, flipSarah);
-      }
+      if (samSheet) drawRegionOn(dctx, samSheet, poseSam, 155, 142 + bounceSam, 98, 128, flipSam);
+      if (sarahSheet) drawRegionOn(dctx, sarahSheet, poseSarah, 365, 142 + bounceSarah, 98, 128, flipSarah);
 
-      // Coraçõezinhos flutuando entre os dois
       drawHeartOn(dctx, 260, 72 + Math.sin(frame * 0.1) * 10, 14);
       drawHeartOn(dctx, 222, 46 + Math.cos(frame * 0.12) * 8, 9);
       drawHeartOn(dctx, 298, 46 + Math.sin(frame * 0.12 + 1) * 8, 9);
