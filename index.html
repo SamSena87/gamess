@@ -318,7 +318,7 @@
     }
     .reply-btn:hover, .reply-btn:active { background: #25d366; color: #0b141a; }
 
-    /* Fase 5: Mini Jogo da Memória */
+    /* Fase 5: Mini Jogo da Memória (sem nomes embaixo, com rostos reais) */
     .memory-overlay {
       position: absolute;
       inset: 0;
@@ -345,7 +345,7 @@
     }
     .memory-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(64px, 110px));
+      grid-template-columns: repeat(4, minmax(68px, 112px));
       gap: 10px;
       justify-content: center;
     }
@@ -355,13 +355,14 @@
       border: 3px solid #f4c542;
       border-radius: 10px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: clamp(22px, 4vw, 34px);
+      font-size: clamp(28px, 4.8vw, 44px);
       color: #fff;
       box-shadow: 0 4px 0 #000;
+      overflow: hidden;
+      padding: 6px;
       transition: transform 0.12s, background 0.15s;
     }
     .mem-card:active { transform: translateY(2px); }
@@ -371,14 +372,14 @@
       border-color: #ff4d79;
     }
     .mem-card.matched {
-      opacity: 0.78;
+      opacity: 0.85;
       cursor: default;
     }
-    .mem-label {
-      font-size: clamp(9px, 1.3vw, 11px);
-      font-weight: bold;
-      margin-top: 2px;
-      color: #1a1625;
+    .mem-face {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
     }
 
     .controls {
@@ -516,6 +517,7 @@
     let showKissCutscene = false;
     let showParkSelfie = false;
     let memoryActive = false;
+    let parkNpcRevealed = false;
 
     window.escolherPersonagem = function(nome) {
       chosenChar = nome;
@@ -630,6 +632,27 @@
     loadImageWithFallback(['bandeja.jpeg', 'bandeja.jpg', 'bandeja.png'], (img) => {
       setTimeout(() => { bandejaSheet = removeBlackBg(img); }, 120);
     });
+
+    // Gera o recorte do rosto real do personagem (para o jogo da memória)
+    function extractFaceDataUrl(sheet) {
+      if (!sheet) return null;
+      try {
+        const off = document.createElement('canvas');
+        off.width = 96;
+        off.height = 96;
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        // Recorte da cabeça/rosto na pose idle (canto superior esquerdo da folha)
+        const sx = Math.floor(sheet.width * 0.05);
+        const sy = Math.floor(sheet.height * 0.02);
+        const sw = Math.floor(sheet.width * 0.39);
+        const sh = Math.floor(sheet.height * 0.38);
+        octx.drawImage(sheet, sx, sy, sw, sh, 0, 0, 96, 96);
+        return off.toDataURL('image/png');
+      } catch (e) {
+        return null;
+      }
+    }
 
     // Áudio chiptune
     let audioCtx = null;
@@ -896,27 +919,64 @@
       optionsBox.appendChild(btn);
     }
 
-    // === FASE 5: A PRAÇA + ESCONDE-ESCONDE + JOGO DA MEMÓRIA ===
+    // === FASE 5: A PRAÇA + ESCONDE-ESCONDE NO ARBUSTO + CORAÇÕES + JOGO DA MEMÓRIA ===
     function startStage5() {
       stage = 5;
       foundEachOther = false;
+      parkNpcRevealed = false;
       hideAllOverlays();
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
       player.x = 120; player.y = GROUND_Y; player.facing = 1;
-      // Sarah/Sam escondido(a) perto do pergolado à direita
-      npc.x = 760; npc.y = GROUND_Y;
+      // Quem não for o jogador fica escondido atrás do arbusto à direita
+      npc.x = 785; npc.y = GROUND_Y;
+      hearts.forEach((h, i) => {
+        h.x = [290, 470, 640][i];
+        h.y = [350, 295, 345][i];
+        h.collected = false;
+      });
       stageLabel.textContent = 'Fase 5: A Praça à Tarde';
-      rightLabel.textContent = `Encontre ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'}!`;
+      rightLabel.textContent = `❤️ 0 / 3 • Procure ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'}`;
+    }
+
+    function drawBush(x, bottomY) {
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(bottomY));
+      // Sombra no chão
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 68, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Folhagem pixelada em camadas
+      const blobs = [
+        { ox: -36, oy: -28, r: 30, c: '#235e28' },
+        { ox:  36, oy: -28, r: 30, c: '#235e28' },
+        { ox:   0, oy: -48, r: 38, c: '#2f7a35' },
+        { ox: -22, oy: -38, r: 28, c: '#3d9942' },
+        { ox:  22, oy: -36, r: 26, c: '#3d9942' },
+        { ox:   0, oy: -24, r: 32, c: '#2f7a35' }
+      ];
+      blobs.forEach(b => {
+        ctx.fillStyle = b.c;
+        ctx.beginPath();
+        ctx.arc(b.ox, b.oy, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Florzinhas no arbusto
+      ctx.fillStyle = '#ffd1dc';
+      ctx.fillRect(-30, -52, 6, 6);
+      ctx.fillRect(18, -46, 6, 6);
+      ctx.fillRect(-4, -30, 6, 6);
+      ctx.restore();
     }
 
     const memoryItems = [
-      { id: 'sam',    icon: '👦🏾', label: 'Sam' },
-      { id: 'sarah',  icon: '👩🏻‍🦰', label: 'Sarah' },
-      { id: 'violao', icon: '🎸', label: 'Violão' },
-      { id: 'batom',  icon: '💄', label: 'Batom' },
-      { id: 'coracao',icon: '❤️', label: 'Nós dois' },
-      { id: 'selfie', icon: '📸', label: 'Selfie' }
+      { id: 'sam',     icon: '👦🏾' },
+      { id: 'sarah',   icon: '👩🏻‍🦰' },
+      { id: 'violao',  icon: '🎸' },
+      { id: 'batom',   icon: '💄' },
+      { id: 'coracao', icon: '❤️' },
+      { id: 'selfie',  icon: '📸' }
     ];
     let flippedCards = [];
     let matchedPairs = 0;
@@ -933,6 +993,9 @@
       matchedPairs = 0;
       lockBoard = false;
 
+      const samFace = extractFaceDataUrl(samSheet);
+      const sarahFace = extractFaceDataUrl(sarahSheet);
+
       const deck = [...memoryItems, ...memoryItems]
         .sort(() => Math.random() - 0.5);
 
@@ -942,16 +1005,24 @@
         card.className = 'mem-card';
         card.dataset.id = item.id;
         card.innerHTML = '<span>?</span>';
-        card.onclick = () => flipCard(card, item);
+        card.onclick = () => flipCard(card, item, samFace, sarahFace);
         memoryGrid.appendChild(card);
       });
     }
 
-    function flipCard(card, item) {
+    function flipCard(card, item, samFace, sarahFace) {
       if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
       playTone(520, 0.08, 'square', 0.04);
       card.classList.add('flipped');
-      card.innerHTML = `<span>${item.icon}</span><span class="mem-label">${item.label}</span>`;
+
+      if (item.id === 'sam' && samFace) {
+        card.innerHTML = `<img src="${samFace}" class="mem-face" alt="Sam" />`;
+      } else if (item.id === 'sarah' && sarahFace) {
+        card.innerHTML = `<img src="${sarahFace}" class="mem-face" alt="Sarah" />`;
+      } else {
+        card.innerHTML = `<span>${item.icon}</span>`;
+      }
+
       flippedCards.push(card);
 
       if (flippedCards.length === 2) {
@@ -1163,7 +1234,7 @@
 
       if (stage === 1 && !recepcaoDone && Math.abs(player.x - npc.x) < 130) openRecepcaoDialog();
 
-      if (stage === 2) {
+      if (stage === 2 || stage === 5) {
         let count = 0;
         hearts.forEach(h => {
           if (!h.collected && Math.hypot(player.x - h.x, (player.y - player.h * 0.55) - h.y) < 62) {
@@ -1173,22 +1244,30 @@
           }
           if (h.collected) count++;
         });
-        rightLabel.textContent = `❤️ ${count} / ${hearts.length}`;
-        if (Math.abs(player.x - npc.x) < 130 && count === hearts.length && !foundEachOther) {
-          foundEachOther = true;
-          btnNextStage.textContent = 'Ir para a Fase 3: WhatsApp →';
-          btnNextStage.classList.add('active');
-          playTone(880, 0.25, 'triangle', 0.08);
-          spawnHeartsBurst(npc.x + 52, npc.y - 60);
+        if (stage === 2) {
+          rightLabel.textContent = `❤️ ${count} / ${hearts.length}`;
+          if (Math.abs(player.x - npc.x) < 130 && count === hearts.length && !foundEachOther) {
+            foundEachOther = true;
+            btnNextStage.textContent = 'Ir para a Fase 3: WhatsApp →';
+            btnNextStage.classList.add('active');
+            playTone(880, 0.25, 'triangle', 0.08);
+            spawnHeartsBurst(npc.x + 52, npc.y - 60);
+          }
+        } else if (stage === 5) {
+          const alvo = npc.name === 'Sarah' ? 'a Sarah' : 'o Sam';
+          rightLabel.textContent = count < hearts.length
+            ? `❤️ ${count} / ${hearts.length} • Procure ${alvo}`
+            : `Vá até o arbusto encontrar ${alvo}!`;
+          if (Math.abs(player.x - npc.x) < 115 && count === hearts.length && !foundEachOther && !memoryActive) {
+            parkNpcRevealed = true;
+            spawnHeartsBurst(npc.x, npc.y - 110);
+            openMemoryGame();
+          }
         }
       }
 
       if (stage === 4 && !foundEachOther && Math.abs(player.x - npc.x) < 110) {
         openConsultorioDialog();
-      }
-
-      if (stage === 5 && !foundEachOther && !memoryActive && Math.abs(player.x - npc.x) < 120) {
-        openMemoryGame();
       }
     }
 
@@ -1238,23 +1317,32 @@
       if (!foundEachOther) {
         ctx.beginPath(); ctx.ellipse(player.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
       }
-      if (stage === 1 || stage === 4 || stage === 5) {
+      if (stage === 1 || stage === 4 || (stage === 5 && parkNpcRevealed)) {
         ctx.beginPath(); ctx.ellipse(npc.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
       }
 
       if ((stage === 1 && !dialogOpen && !recepcaoDone && gameStarted) ||
-          (stage === 4 && !dialogOpen && !foundEachOther) ||
-          (stage === 5 && !foundEachOther && !memoryActive)) {
+          (stage === 4 && !dialogOpen && !foundEachOther)) {
         drawHeart(npc.x, npc.y - npc.h - 20 + Math.sin(frame * 0.1) * 5, 16);
       }
-      if (stage === 2) {
+      if (stage === 2 || stage === 5) {
         hearts.forEach((h, idx) => { if (!h.collected) drawHeart(h.x, h.y + Math.sin(frame * 0.08 + idx) * 7, 18); });
       }
 
       if (stage === 1 || stage === 4 || stage === 5 || !bandejaSheet) {
         const activeSheet = player.name === 'Sam' ? samSheet : sarahSheet;
         const npcSheet = player.name === 'Sam' ? sarahSheet : samSheet;
-        drawRegion(npcSheet, POSES[(foundEachOther || dialogOpen) ? 'jump' : 'idle'], npc.x, npc.y, npc.w, npc.h, false);
+
+        if (stage === 5 && !parkNpcRevealed) {
+          // Desenha só o topo da cabeça espiando atrás do arbusto
+          drawRegion(npcSheet, POSES.idle, npc.x, npc.y - 8, npc.w, npc.h, false);
+          drawBush(npc.x, npc.y);
+          // Coração discretinho pulsando em cima do arbusto para dar pista
+          drawHeart(npc.x, npc.y - 118 + Math.sin(frame * 0.1) * 5, 13);
+        } else {
+          drawRegion(npcSheet, POSES[(foundEachOther || dialogOpen) ? 'jump' : 'idle'], npc.x, npc.y, npc.w, npc.h, false);
+        }
+
         let pose = 'idle';
         if (!player.onGround || foundEachOther) pose = 'jump';
         else if (player.moving) pose = Math.floor(frame / 10) % 2 === 0 ? 'walk' : 'idle';
