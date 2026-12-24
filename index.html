@@ -36,7 +36,6 @@
       image-rendering: pixelated;
     }
 
-    /* HUD */
     .hud {
       position: absolute;
       top: 10px;
@@ -78,16 +77,17 @@
     .cover {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(26,22,37,0.88) 0%, rgba(17,12,28,0.96) 100%);
+      background: linear-gradient(180deg, rgba(26,22,37,0.92) 0%, rgba(17,12,28,0.98) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 20px;
-      z-index: 10;
+      z-index: 50;
+      pointer-events: auto;
     }
-    .cover.hidden { display: none; }
+    .cover.hidden { display: none !important; }
     .cover-title {
       font-size: clamp(24px, 5vw, 46px);
       color: #f4c542;
@@ -117,6 +117,8 @@
       font-weight: bold;
       font-size: clamp(13px, 2vw, 16px);
       cursor: pointer;
+      position: relative;
+      z-index: 51;
     }
     .char-card.selected {
       border-color: #f4c542;
@@ -134,17 +136,19 @@
       font-weight: bold;
       cursor: pointer;
       box-shadow: 0 5px 0 #000;
+      position: relative;
+      z-index: 51;
     }
     .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
 
-    /* Diálogo compacto no TOPO dentro da tela do jogo */
+    /* Diálogo compacto no TOPO */
     .dialog-panel {
       position: absolute;
       top: 46px;
       left: 10px;
       right: 10px;
       display: none;
-      z-index: 8;
+      z-index: 30;
     }
     .dialog-panel.active { display: block; }
     .dialog-box {
@@ -172,11 +176,7 @@
       margin-bottom: 10px;
       color: #fff;
     }
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .options { display: flex; flex-direction: column; gap: 6px; }
     .opt-btn {
       background: #2f2842;
       color: #fff;
@@ -189,10 +189,7 @@
       text-align: left;
       cursor: pointer;
     }
-    .opt-btn:hover, .opt-btn:active {
-      background: #e04f6e;
-      border-color: #fff;
-    }
+    .opt-btn:hover, .opt-btn:active { background: #e04f6e; border-color: #fff; }
     .next-btn {
       background: #3b7dd8;
       color: #fff;
@@ -205,9 +202,7 @@
       cursor: pointer;
       align-self: flex-end;
     }
-    .next-btn:hover, .next-btn:active { background: #5294f2; }
 
-    /* Controles */
     .controls {
       width: 100%;
       max-width: 960px;
@@ -235,31 +230,10 @@
       box-shadow: 0 4px 0 #000;
       cursor: pointer;
     }
-    .btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #000;
-      background: #483d66;
-    }
-    .btn-jump {
-      width: auto;
-      padding: 0 22px;
-      font-size: 16px;
-      background: #e04f6e;
-      border-color: #ffd1dc;
-    }
-    .btn-switch {
-      width: auto;
-      padding: 0 14px;
-      font-size: 13px;
-      background: #3b7dd8;
-      border-color: #b7d5ff;
-    }
-    .hint {
-      font-size: 12px;
-      opacity: 0.8;
-      margin-top: 8px;
-      text-align: center;
-    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; background: #483d66; }
+    .btn-jump { width: auto; padding: 0 22px; font-size: 16px; background: #e04f6e; border-color: #ffd1dc; }
+    .btn-switch { width: auto; padding: 0 14px; font-size: 13px; background: #3b7dd8; border-color: #b7d5ff; }
+    .hint { font-size: 12px; opacity: 0.8; margin-top: 8px; text-align: center; }
   </style>
 </head>
 <body>
@@ -270,24 +244,23 @@
       <div class="badge" id="stageLabel">Fase 1: A Recepção</div>
       <div class="hud-right">
         <div class="badge" id="rightLabel">Vá até a Sarah ◀</div>
-        <button class="icon-btn" id="btnMute" title="Ligar/Desligar Música">🔊</button>
-        <button class="icon-btn" id="btnFull" title="Tela Cheia">⛶</button>
+        <button class="icon-btn" id="btnMute" onclick="toggleMute()" title="Ligar/Desligar Música">🔊</button>
+        <button class="icon-btn" id="btnFull" onclick="toggleFull()" title="Tela Cheia">⛶</button>
       </div>
     </div>
 
-    <!-- Capa de Abertura -->
+    <!-- Capa de Abertura com onclick direto -->
     <div class="cover" id="cover">
       <div class="cover-title">Sam &amp; Sarah</div>
       <div class="cover-sub">❤️ Nossa História em Pixel Art ❤️</div>
       <div style="font-size: 13px; margin-bottom: 10px; color: #ddd;">Escolha com quem você quer jogar:</div>
       <div class="char-select">
-        <button class="char-card selected" id="pickSam">🎮 Jogar com Sam</button>
-        <button class="char-card" id="pickSarah">🎮 Jogar com Sarah</button>
+        <button type="button" class="char-card selected" id="pickSam" onclick="escolherPersonagem('Sam')">🎮 Jogar com Sam</button>
+        <button type="button" class="char-card" id="pickSarah" onclick="escolherPersonagem('Sarah')">🎮 Jogar com Sarah</button>
       </div>
-      <button class="start-btn" id="btnStart">▶ COMEÇAR</button>
+      <button type="button" class="start-btn" id="btnStart" onclick="iniciarJogo()">▶ COMEÇAR</button>
     </div>
 
-    <!-- Caixa de diálogo / Quiz compacta no topo -->
     <div class="dialog-panel" id="dialogPanel">
       <div class="dialog-box">
         <div class="dialog-speaker" id="speaker">Narrador</div>
@@ -299,13 +272,493 @@
 
   <div class="controls">
     <div class="dpad">
-      <button class="btn" id="btnLeft" aria-label="Esquerda">◀</button>
-      <button class="btn" id="btnRight" aria-label="Direita">▶</button>
+      <button type="button" class="btn" id="btnLeft" aria-label="Esquerda">◀</button>
+      <button type="button" class="btn" id="btnRight" aria-label="Direita">▶</button>
     </div>
-    <button class="btn btn-switch" id="btnAction">⇄ Trocar / Fase</button>
-    <button class="btn btn-jump" id="btnJump">PULAR</button>
+    <button type="button" class="btn btn-switch" id="btnAction" onclick="handleActionButton()">⇄ Trocar / Fase</button>
+    <button type="button" class="btn btn-jump" id="btnJump">PULAR</button>
   </div>
   <div class="hint">No PC: Setas / A e D para andar • Espaço ou ↑ para pular • T para trocar de personagem</div>
 
   <script>
-    const canvas = document.getElement
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const coverEl = document.getElementById('cover');
+    const stageLabel = document.getElementById('stageLabel');
+    const rightLabel = document.getElementById('rightLabel');
+    const dialogPanel = document.getElementById('dialogPanel');
+    const speakerEl = document.getElementById('speaker');
+    const dialogTextEl = document.getElementById('dialogText');
+    const optionsBox = document.getElementById('optionsBox');
+    const btnMute = document.getElementById('btnMute');
+
+    let gameStarted = false;
+    let chosenChar = 'Sam';
+    let stage = 1;
+    let dialogOpen = false;
+    let recepcaoDone = false;
+    let foundEachOther = false;
+    let frame = 0;
+    let celebrationParticles = [];
+
+    // Funções globais da capa (garantem resposta imediata)
+    window.escolherPersonagem = function(nome) {
+      chosenChar = nome;
+      document.getElementById('pickSam').classList.toggle('selected', nome === 'Sam');
+      document.getElementById('pickSarah').classList.toggle('selected', nome === 'Sarah');
+    };
+
+    window.iniciarJogo = function() {
+      initAudio();
+      gameStarted = true;
+      coverEl.classList.add('hidden');
+      setupStage1();
+      startMusic();
+    };
+
+    window.toggleFull = function() {
+      const wrap = document.getElementById('gameWrap');
+      if (!document.fullscreenElement) {
+        if (wrap.requestFullscreen) wrap.requestFullscreen();
+        else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    };
+
+    window.toggleMute = function() {
+      initAudio();
+      isMuted = !isMuted;
+      btnMute.textContent = isMuted ? '🔇' : '🔊';
+    };
+
+    // Carregamento inteligente de imagem
+    function loadImageWithFallback(candidates, onLoaded) {
+      const img = new Image();
+      let idx = 0;
+      function tryNext() {
+        if (idx >= candidates.length) return;
+        img.src = candidates[idx++];
+      }
+      img.onerror = tryNext;
+      if (onLoaded) img.onload = () => onLoaded(img);
+      tryNext();
+      return img;
+    }
+
+    const recepcaoImg = loadImageWithFallback(['recepcao.jpg', 'recepcao.jpeg', 'recepcao.png']);
+    const refeitorioImg = loadImageWithFallback(['refeitorio.2.jpeg', 'refeitorio.2.jpg', 'refeitorio.png']);
+
+    let samSheet = null;
+    let sarahSheet = null;
+    let bandejaSheet = null;
+
+    // Remove fundo preto em segundo plano (sem travar a tela)
+    function removeBlackBg(img) {
+      try {
+        const off = document.createElement('canvas');
+        off.width = img.width;
+        off.height = img.height;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0);
+
+        const imgData = octx.getImageData(0, 0, off.width, off.height);
+        const px = imgData.data;
+        const w = off.width;
+        const h = off.height;
+        const visited = new Uint8Array(w * h);
+        const queue = [];
+
+        function isBg(idx) {
+          const p = idx * 4;
+          return px[p] < 14 && px[p + 1] < 14 && px[p + 2] < 14;
+        }
+
+        for (let x = 0; x < w; x++) {
+          queue.push(x);
+          queue.push((h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+          queue.push(y * w);
+          queue.push(y * w + (w - 1));
+        }
+
+        while (queue.length > 0) {
+          const idx = queue.pop();
+          if (visited[idx] || !isBg(idx)) continue;
+          visited[idx] = 1;
+          px[idx * 4 + 3] = 0;
+
+          const x = idx % w;
+          const y = (idx - x) / w;
+          if (x > 0) queue.push(idx - 1);
+          if (x < w - 1) queue.push(idx + 1);
+          if (y > 0) queue.push(idx - w);
+          if (y < h - 1) queue.push(idx + w);
+        }
+
+        octx.putImageData(imgData, 0, 0);
+        return off;
+      } catch (e) {
+        return img;
+      }
+    }
+
+    loadImageWithFallback(['sam.jpeg', 'sam.jpg', 'sam.png'], (img) => {
+      setTimeout(() => { samSheet = removeBlackBg(img); }, 40);
+    });
+    loadImageWithFallback(['sarah.jpeg', 'sarah.jpg', 'sarah.png'], (img) => {
+      setTimeout(() => { sarahSheet = removeBlackBg(img); }, 80);
+    });
+    loadImageWithFallback(['bandeja.jpeg', 'bandeja.jpg', 'bandeja.png'], (img) => {
+      setTimeout(() => { bandejaSheet = removeBlackBg(img); }, 120);
+    });
+
+    // Áudio chiptune
+    let audioCtx = null;
+    let musicTimer = null;
+    let isMuted = false;
+    let noteIdx = 0;
+    const melody = [330, 392, 523, 392, 440, 392, 330, 294, 262, 330, 392, 523, 494, 440, 392, 0];
+
+    function initAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.16, type = 'triangle', vol = 0.06) {
+      if (isMuted || !audioCtx || freq <= 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function startMusic() {
+      if (musicTimer) return;
+      musicTimer = setInterval(() => {
+        if (!isMuted && gameStarted) {
+          playTone(melody[noteIdx], 0.22, 'triangle', 0.045);
+          noteIdx = (noteIdx + 1) % melody.length;
+        }
+      }, 280);
+    }
+
+    const POSES = {
+      idle: { x: 0.03, y: 0.02, w: 0.44, h: 0.62 },
+      walk: { x: 0.04, y: 0.66, w: 0.25, h: 0.33 },
+      jump: { x: 0.36, y: 0.66, w: 0.28, h: 0.33 }
+    };
+
+    const BANDEJA_POSES = {
+      Sam: {
+        front: { x: 0.03, y: 0.04, w: 0.26, h: 0.44 },
+        walkR: { x: 0.32, y: 0.14, w: 0.19, h: 0.34 },
+        walkL: { x: 0.51, y: 0.14, w: 0.19, h: 0.34 },
+        sit:   { x: 0.72, y: 0.14, w: 0.26, h: 0.34 }
+      },
+      Sarah: {
+        front: { x: 0.03, y: 0.51, w: 0.27, h: 0.46 },
+        walkR: { x: 0.32, y: 0.63, w: 0.19, h: 0.34 },
+        walkL: { x: 0.51, y: 0.63, w: 0.19, h: 0.34 },
+        sit:   { x: 0.72, y: 0.62, w: 0.26, h: 0.35 }
+      }
+    };
+
+    const GROUND_Y = 478;
+    const player = { name: 'Sam', x: 720, y: GROUND_Y, vx: 0, vy: 0, w: 110, h: 145, facing: -1, onGround: true, moving: false };
+    const npc = { name: 'Sarah', x: 240, y: GROUND_Y, w: 110, h: 145 };
+    const hearts = [
+      { x: 320, y: 340, collected: false },
+      { x: 470, y: 290, collected: false },
+      { x: 610, y: 340, collected: false }
+    ];
+    const keys = { left: false, right: false, jump: false };
+
+    function setupStage1() {
+      stage = 1;
+      recepcaoDone = false;
+      dialogOpen = false;
+      dialogPanel.classList.remove('active');
+      player.name = chosenChar;
+      npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
+      player.x = 740; player.y = GROUND_Y; player.facing = -1;
+      npc.x = 230; npc.y = GROUND_Y;
+      stageLabel.textContent = 'Fase 1: A Recepção';
+      rightLabel.textContent = `Vá até ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'} ◀`;
+    }
+
+    function startStage2() {
+      stage = 2;
+      recepcaoDone = true;
+      dialogOpen = false;
+      foundEachOther = false;
+      dialogPanel.classList.remove('active');
+      player.name = chosenChar;
+      npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
+      player.x = 130; player.y = GROUND_Y; player.facing = 1;
+      npc.x = 770; npc.y = GROUND_Y;
+      hearts.forEach(h => { h.collected = false; });
+      stageLabel.textContent = `Fase 2: O Refeitório (${player.name})`;
+      rightLabel.textContent = '❤️ 0 / 3';
+    }
+
+    const recepcaoSteps = [
+      { type: 'dialog', speaker: 'Narrador', text: 'Todo dia era a mesma coisa: bom dia, crachá na catraca e tchau. Dois desconhecidos... até aquela conversa aleatória.' },
+      { type: 'dialog', speaker: 'Sarah', text: 'Ei! Rápido antes de você ir embora: numa luta de verdade, quem leva a melhor?' },
+      {
+        type: 'quiz', speaker: 'Quiz • Vingadores (1/3)', text: 'Homem-Aranha vs. Homem de Ferro: quem leva?',
+        options: [
+          { label: 'A) Homem de Ferro (armadura e dinheiro resolvem tudo)', reply: 'Boa! Mas o Homem-Aranha ainda tem o melhor carisma 😄' },
+          { label: 'B) Homem-Aranha (teia, reflexo e carisma)', reply: 'Acertou no coração! Difícil não torcer pelo Miranha 🕷️' },
+          { label: 'C) Depende se o Tony pagar o estágio primeiro', reply: 'Sarcasmo detectado! Bem a nossa cara kkk 😂' }
+        ]
+      },
+      {
+        type: 'quiz', speaker: 'Quiz • Vingadores (2/3)', text: 'Qual Vingador a gente chamaria primeiro só pra fofocar no intervalo?',
+        options: [
+          { label: 'A) Homem de Ferro (ele sabe de todos os podres)', reply: 'Sem dúvida! Ele já chegaria com o café e a fofoca completa ☕' },
+          { label: 'B) Viúva Negra (espiã profissional)', reply: 'Ela ia saber de tudo antes mesmo de acontecer!' },
+          { label: 'C) Thor (só pela risada)', reply: 'Ia ser garantia de muita risada no refeitório!' }
+        ]
+      },
+      {
+        type: 'quiz', speaker: 'Quiz • Nossa História (3/3)', text: 'O que realmente começou nossa história ali na recepção?',
+        options: [
+          { label: 'A) Um café derramado', reply: 'Quase! Mas foi bem melhor que isso...' },
+          { label: 'B) Um papo aleatório sobre super-heróis que não acabou mais', reply: 'Exatamente! Ali a gente começou a se enxergar de verdade ❤️' },
+          { label: 'C) Um problema no ponto eletrônico', reply: 'Se fosse o ponto ia dar dor de cabeça, ainda bem que foram os Vingadores!' }
+        ]
+      }
+    ];
+    let stepIndex = 0;
+
+    function spawnHeartsBurst(x, y) {
+      for (let i = 0; i < 12; i++) {
+        celebrationParticles.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 6 - 2, life: 60 + Math.random() * 30 });
+      }
+    }
+
+    function openRecepcaoDialog() {
+      if (dialogOpen || recepcaoDone) return;
+      dialogOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      stepIndex = 0;
+      renderStep();
+      dialogPanel.classList.add('active');
+    }
+
+    function renderStep() {
+      const step = recepcaoSteps[stepIndex];
+      speakerEl.textContent = step.speaker;
+      dialogTextEl.textContent = step.text;
+      optionsBox.innerHTML = '';
+
+      if (step.type === 'dialog') {
+        const btn = document.createElement('button');
+        btn.className = 'next-btn';
+        btn.textContent = 'Continuar ▶';
+        btn.onclick = () => { playTone(587, 0.08, 'square', 0.04); stepIndex++; renderStep(); };
+        optionsBox.appendChild(btn);
+      } else {
+        step.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn';
+          btn.textContent = opt.label;
+          btn.onclick = () => {
+            playTone(659, 0.12, 'triangle', 0.06);
+            spawnHeartsBurst(npc.x + 60, GROUND_Y - 120);
+            speakerEl.textContent = npc.name;
+            dialogTextEl.textContent = opt.reply;
+            optionsBox.innerHTML = '';
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'next-btn';
+            const isLast = stepIndex >= recepcaoSteps.length - 1;
+            nextBtn.textContent = isLast ? 'Ir para a Fase 2: O Refeitório →' : 'Próxima ▶';
+            nextBtn.onclick = () => { if (isLast) startStage2(); else { stepIndex++; renderStep(); } };
+            optionsBox.appendChild(nextBtn);
+          };
+          optionsBox.appendChild(btn);
+        });
+      }
+    }
+
+    window.handleActionButton = function() {
+      if (!gameStarted) return;
+      if (stage === 1 && !dialogOpen) startStage2();
+      else if (stage === 2) {
+        chosenChar = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
+        player.name = chosenChar;
+        npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
+        stageLabel.textContent = `Fase 2: O Refeitório (${player.name})`;
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (!gameStarted || dialogOpen) return;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); keys.jump = true; }
+      if (e.code === 'KeyT') handleActionButton();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+    });
+
+    function bindBtn(id, key) {
+      const el = document.getElementById(id);
+      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen) keys[key] = true; };
+      const up = (e) => { e.preventDefault(); keys[key] = false; };
+      el.addEventListener('touchstart', down, { passive: false });
+      el.addEventListener('touchend', up, { passive: false });
+      el.addEventListener('mousedown', down);
+      el.addEventListener('mouseup', up);
+      el.addEventListener('mouseleave', up);
+    }
+    bindBtn('btnLeft', 'left');
+    bindBtn('btnRight', 'right');
+    bindBtn('btnJump', 'jump');
+
+    function drawRegion(sheet, r, cx, bottomY, drawW, drawH, flipX) {
+      if (!sheet) return;
+      const sx = Math.floor(sheet.width * r.x);
+      const sy = Math.floor(sheet.height * r.y);
+      const sw = Math.floor(sheet.width * r.w);
+      const sh = Math.floor(sheet.height * r.h);
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(bottomY));
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(sheet, sx, sy, sw, sh, -drawW / 2, -drawH, drawW, drawH);
+      ctx.restore();
+    }
+
+    function drawHeart(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#ff4d79';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.35);
+      ctx.bezierCurveTo(-size, -size * 0.4, -size * 0.5, -size, 0, -size * 0.35);
+      ctx.bezierCurveTo(size * 0.5, -size, size, -size * 0.4, 0, size * 0.35);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function update() {
+      frame++;
+      for (let i = celebrationParticles.length - 1; i >= 0; i--) {
+        const pt = celebrationParticles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.15; pt.life--;
+        if (pt.life <= 0) celebrationParticles.splice(i, 1);
+      }
+      if (!gameStarted || dialogOpen) return;
+
+      const speed = 5.2;
+      player.vx = 0; player.moving = false;
+      if (keys.left) { player.vx = -speed; player.facing = -1; player.moving = true; }
+      if (keys.right) { player.vx = speed; player.facing = 1; player.moving = true; }
+      if (keys.jump && player.onGround) { player.vy = -15.5; player.onGround = false; playTone(420, 0.11, 'square', 0.04); }
+
+      player.vy += 0.72;
+      player.x += player.vx;
+      player.y += player.vy;
+      if (player.x < 65) player.x = 65;
+      if (player.x > canvas.width - 65) player.x = canvas.width - 65;
+      if (player.y >= GROUND_Y) { player.y = GROUND_Y; player.vy = 0; player.onGround = true; }
+
+      if (stage === 1 && !recepcaoDone && Math.abs(player.x - npc.x) < 130) openRecepcaoDialog();
+
+      if (stage === 2) {
+        let count = 0;
+        hearts.forEach(h => {
+          if (!h.collected && Math.hypot(player.x - h.x, (player.y - player.h * 0.55) - h.y) < 62) {
+            h.collected = true;
+            playTone(784, 0.12, 'triangle', 0.07);
+            spawnHeartsBurst(h.x, h.y);
+          }
+          if (h.collected) count++;
+        });
+        rightLabel.textContent = `❤️ ${count} / ${hearts.length}`;
+        if (Math.abs(player.x - npc.x) < 110 && count === hearts.length && !foundEachOther) {
+          foundEachOther = true;
+          playTone(880, 0.25, 'triangle', 0.08);
+          spawnHeartsBurst((player.x + npc.x) / 2, GROUND_Y - 120);
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bg = stage === 1 ? recepcaoImg : refeitorioImg;
+      if (bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+      else { ctx.fillStyle = '#2d2342'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(player.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(npc.x, GROUND_Y - 4, stage === 2 ? 52 : 38, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (stage === 1 && !dialogOpen && !recepcaoDone && gameStarted) {
+        drawHeart(npc.x, npc.y - npc.h - 20 + Math.sin(frame * 0.1) * 5, 14);
+      }
+      if (stage === 2) {
+        hearts.forEach((h, idx) => { if (!h.collected) drawHeart(h.x, h.y + Math.sin(frame * 0.08 + idx) * 7, 18); });
+      }
+
+      if (stage === 1 || !bandejaSheet) {
+        const activeSheet = player.name === 'Sam' ? samSheet : sarahSheet;
+        const npcSheet = player.name === 'Sam' ? sarahSheet : samSheet;
+        drawRegion(npcSheet, POSES[(foundEachOther || dialogOpen) ? 'jump' : 'idle'], npc.x, npc.y, npc.w, npc.h, false);
+        let pose = 'idle';
+        if (!player.onGround || foundEachOther) pose = 'jump';
+        else if (player.moving) pose = Math.floor(frame / 10) % 2 === 0 ? 'walk' : 'idle';
+        const flip = (pose === 'walk' && player.facing === 1) || (pose === 'idle' && player.facing === -1);
+        drawRegion(activeSheet, POSES[pose], player.x, player.y, player.w, player.h, flip);
+      } else {
+        const npcSet = BANDEJA_POSES[npc.name];
+        drawRegion(bandejaSheet, npcSet.sit, npc.x, npc.y, 132, 132, false);
+        const pSet = BANDEJA_POSES[player.name];
+        let pRegion = pSet.front;
+        if (player.moving && !foundEachOther) pRegion = player.facing === 1 ? pSet.walkR : pSet.walkL;
+        const bob = (player.moving && player.onGround) ? Math.abs(Math.sin(frame * 0.22)) * -5 : 0;
+        drawRegion(bandejaSheet, pRegion, player.x, player.y + bob, 118, 142, false);
+      }
+
+      celebrationParticles.forEach(pt => drawHeart(pt.x, pt.y, 10));
+
+      if (stage === 2 && foundEachOther) {
+        ctx.fillStyle = 'rgba(0,0,0,0.78)';
+        ctx.fillRect(190, 90, 580, 92);
+        ctx.strokeStyle = '#f4c542';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(190, 90, 580, 92);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 25px Courier New';
+        ctx.fillText('❤️ Foi aqui que tudo começou! ❤️', canvas.width / 2, 130);
+        ctx.font = '17px Courier New';
+        ctx.fillStyle = '#ffd1dc';
+        ctx.fillText('Nossos almoços no refeitório mudaram tudo.', canvas.width / 2, 162);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    loop();
+  </script>
+</body>
+</html>
