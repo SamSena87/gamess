@@ -42,7 +42,6 @@
       border-radius: 10px;
       overflow: hidden;
     }
-    /* Área exata da tela CRT preta no centro do gabinete */
     .crt-content {
       position: absolute;
       top: 26%;
@@ -88,7 +87,6 @@
       color: #ffd1dc;
       letter-spacing: 0.5px;
     }
-    /* Botão de som fixo abaixo do fliperama (não polui a tela CRT) */
     .lock-audio-btn {
       position: fixed;
       bottom: 22px;
@@ -112,7 +110,6 @@
       50%, 100% { opacity: 0.35; }
     }
 
-    /* === ZOOM RESPONSIVO NO CELULAR === */
     @media (max-width: 768px) {
       .arcade-stage {
         transform: scale(1.42);
@@ -178,58 +175,22 @@
       cursor: pointer;
     }
 
-    /* Capa de Abertura */
+    /* === PÁGINA 1: CAPA DE ABERTURA === */
     .cover {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(26,22,37,0.92) 0%, rgba(17,12,28,0.98) 100%);
+      background: #8fd3ff url('capa.jpeg') center / cover no-repeat;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
       text-align: center;
-      padding: 20px;
+      padding: 20px 20px 10%;
       z-index: 50;
       pointer-events: auto;
     }
     .cover.hidden { display: none !important; }
-    .cover-title {
-      font-size: clamp(24px, 5vw, 46px);
-      color: #f4c542;
-      text-shadow: 3px 3px 0 #7a2d4c;
-      margin-bottom: 6px;
-      letter-spacing: 1px;
-    }
-    .cover-sub {
-      font-size: clamp(13px, 2.3vw, 18px);
-      color: #ffd1dc;
-      margin-bottom: 18px;
-    }
-    .char-select {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .char-card {
-      background: #2b233d;
-      border: 3px solid #6b5b95;
-      border-radius: 10px;
-      padding: 10px 18px;
-      color: #fff;
-      font-family: 'Courier New', monospace;
-      font-weight: bold;
-      font-size: clamp(13px, 2vw, 16px);
-      cursor: pointer;
-      position: relative;
-      z-index: 51;
-    }
-    .char-card.selected {
-      border-color: #f4c542;
-      background: #47386b;
-      box-shadow: 0 0 12px rgba(244,197,66,0.5);
-    }
+
     .start-btn {
       background: #e04f6e;
       color: #fff;
@@ -237,14 +198,91 @@
       border-radius: 12px;
       padding: 12px 32px;
       font-family: 'Courier New', monospace;
-      font-size: clamp(16px, 2.6vw, 22px);
+      font-size: clamp(15px, 2.5vw, 22px);
       font-weight: bold;
       cursor: pointer;
       box-shadow: 0 5px 0 #000;
       position: relative;
       z-index: 51;
+      text-shadow: 1px 1px 0 #000;
     }
     .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+
+    /* === PÁGINA 2: ESCOLHA DE PERSONAGEM === */
+    .select-screen {
+      position: absolute;
+      inset: 0;
+      background: #8fd3ff url('selecao.jpeg') center / cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 16px 16px 18px;
+      z-index: 49;
+      pointer-events: auto;
+    }
+    .select-screen.hidden { display: none !important; }
+    .select-title {
+      font-size: clamp(16px, 3.2vw, 30px);
+      color: #ffe066;
+      text-shadow: 3px 3px 0 #1a1025, 0 0 8px rgba(0,0,0,0.6);
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+    .select-cards {
+      display: flex;
+      gap: clamp(14px, 4vw, 48px);
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .select-card {
+      width: clamp(130px, 24vw, 220px);
+      background: rgba(58, 76, 128, 0.88);
+      border: 5px solid #cbd5f5;
+      border-radius: 14px;
+      padding: 8px 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .select-card.selected {
+      background: rgba(244, 197, 66, 0.92);
+      border-color: #fff3b0;
+      transform: scale(1.05);
+      box-shadow: 0 0 22px rgba(255, 224, 102, 0.9), 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .select-canvas {
+      display: block;
+      width: 100%;
+      height: clamp(110px, 20vw, 175px);
+      image-rendering: pixelated;
+    }
+    .select-name {
+      margin-top: 4px;
+      font-size: clamp(14px, 2.4vw, 22px);
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 2px 2px 0 #1a1025;
+      letter-spacing: 2px;
+    }
+    .select-badge {
+      font-size: 11px;
+      font-weight: bold;
+      color: #1a1025;
+      background: #ffe066;
+      border: 2px solid #1a1025;
+      border-radius: 6px;
+      padding: 1px 7px;
+      margin-bottom: 2px;
+      visibility: hidden;
+    }
+    .select-card.selected .select-badge { visibility: visible; }
 
     /* Diálogo compacto no TOPO */
     .dialog-panel {
@@ -308,7 +346,6 @@
       align-self: flex-end;
     }
 
-    /* Botão flutuante para próximas fases */
     .stage-next-btn {
       position: absolute;
       bottom: 18px;
@@ -518,7 +555,6 @@
   </style>
 </head>
 <body>
-  <!-- Trilha sonora em MP3 (coloque musica.mp3 na mesma pasta do GitHub) -->
   <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
 
   <!-- Tela de Bloqueio / Fliperama com Cronômetro -->
@@ -550,15 +586,27 @@
       </div>
     </div>
 
+    <!-- PÁGINA 1: CAPA -->
     <div class="cover" id="cover">
-      <div class="cover-title">Sam &amp; Sarah</div>
-      <div class="cover-sub">❤️ Nossa História em Pixel Art ❤️</div>
-      <div style="font-size: 13px; margin-bottom: 10px; color: #ddd;">Escolha com quem você quer jogar:</div>
-      <div class="char-select">
-        <button type="button" class="char-card selected" id="pickSam" onclick="escolherPersonagem('Sam')">🎮 Jogar com Sam</button>
-        <button type="button" class="char-card" id="pickSarah" onclick="escolherPersonagem('Sarah')">🎮 Jogar com Sarah</button>
+      <button type="button" class="start-btn" onclick="abrirSelecao()">▶ COMEÇAR</button>
+    </div>
+
+    <!-- PÁGINA 2: ESCOLHA DE PERSONAGEM (com pulo só no selecionado!) -->
+    <div class="select-screen hidden" id="selectScreen">
+      <div class="select-title">ESCOLHA SEU PERSONAGEM</div>
+      <div class="select-cards">
+        <button type="button" class="select-card selected" id="pickSam" onclick="escolherPersonagem('Sam')">
+          <span class="select-badge">1P</span>
+          <canvas class="select-canvas" id="canvasSelectSam" width="180" height="160"></canvas>
+          <span class="select-name">SAM</span>
+        </button>
+        <button type="button" class="select-card" id="pickSarah" onclick="escolherPersonagem('Sarah')">
+          <span class="select-badge">1P</span>
+          <canvas class="select-canvas" id="canvasSelectSarah" width="180" height="160"></canvas>
+          <span class="select-name">SARAH</span>
+        </button>
       </div>
-      <button type="button" class="start-btn" id="btnStart" onclick="iniciarJogo()">▶ COMEÇAR</button>
+      <button type="button" class="start-btn" onclick="iniciarJogo()">▶ INICIAR</button>
     </div>
 
     <div class="dialog-panel" id="dialogPanel">
@@ -613,10 +661,19 @@
     const dctx = danceCanvas.getContext('2d');
     dctx.imageSmoothingEnabled = false;
 
+    const selSamCanvas = document.getElementById('canvasSelectSam');
+    const selSamCtx = selSamCanvas.getContext('2d');
+    selSamCtx.imageSmoothingEnabled = false;
+
+    const selSarahCanvas = document.getElementById('canvasSelectSarah');
+    const selSarahCtx = selSarahCanvas.getContext('2d');
+    selSarahCtx.imageSmoothingEnabled = false;
+
     const bgMusic = document.getElementById('bgMusic');
     const lockAudioBtn = document.getElementById('lockAudioBtn');
 
     const coverEl = document.getElementById('cover');
+    const selectScreenEl = document.getElementById('selectScreen');
     const stageLabel = document.getElementById('stageLabel');
     const rightLabel = document.getElementById('rightLabel');
     const dialogPanel = document.getElementById('dialogPanel');
@@ -648,16 +705,26 @@
     let memoryActive = false;
     let parkNpcRevealed = false;
 
+    window.abrirSelecao = function() {
+      initAudio();
+      playTone(659, 0.1, 'triangle', 0.06);
+      coverEl.classList.add('hidden');
+      selectScreenEl.classList.remove('hidden');
+    };
+
     window.escolherPersonagem = function(nome) {
+      initAudio();
       chosenChar = nome;
       document.getElementById('pickSam').classList.toggle('selected', nome === 'Sam');
       document.getElementById('pickSarah').classList.toggle('selected', nome === 'Sarah');
+      playTone(nome === 'Sam' ? 523 : 659, 0.11, 'triangle', 0.06);
     };
 
     window.iniciarJogo = function() {
       initAudio();
       gameStarted = true;
       coverEl.classList.add('hidden');
+      selectScreenEl.classList.add('hidden');
       setupStage1();
       startMusic();
     };
@@ -672,7 +739,7 @@
       }
     };
 
-    // Controle de áudio (suporta musica.mp3 e cai para chiptune se não existir)
+    // Controle de áudio
     let audioCtx = null;
     let musicTimer = null;
     let isMuted = false;
@@ -688,11 +755,8 @@
       const icon = isMuted ? '🔇' : '🔊';
       btnMute.textContent = icon;
       lockAudioBtn.textContent = isMuted ? '🔇 Som Desligado' : '🔊 Som Ativado';
-      if (isMuted) {
-        bgMusic.pause();
-      } else {
-        startMusic();
-      }
+      if (isMuted) bgMusic.pause();
+      else startMusic();
     };
 
     function initAudio() {
@@ -745,13 +809,14 @@
       return img;
     }
 
-    const recepcaoImg = loadImageWithFallback(['recepcao.jpg', 'recepcao.jpeg', 'recepcao.png']);
+    // Todas as imagens priorizam .jpeg
+    const recepcaoImg = loadImageWithFallback(['recepcao.jpeg', 'recepcao.jpg', 'recepcao.png']);
     const refeitorioImg = loadImageWithFallback(['refeitorio.2.jpeg', 'refeitorio.2.jpg', 'refeitorio.png']);
-    const consultorioImg = loadImageWithFallback(['consultorio.jpg', 'consultorio.jpeg', 'consultorio.png']);
-    const beijoImg = loadImageWithFallback(['beijo.jpg', 'beijo.jpeg', 'beijo.png']);
-    const pracaImg = loadImageWithFallback(['praca.jpg', 'praca.jpeg', 'praca.png']);
-    const pracaSelfieImg = loadImageWithFallback(['praca_selfie.jpg', 'praca_selfie.jpeg', 'praca_selfie.png']);
-    const arbustoImg = loadImageWithFallback(['arbusto.png', 'arbusto.jpg', 'arbusto.jpeg']);
+    const consultorioImg = loadImageWithFallback(['consultorio.jpeg', 'consultorio.jpg', 'consultorio.png']);
+    const beijoImg = loadImageWithFallback(['beijo.jpeg', 'beijo.jpg', 'beijo.png']);
+    const pracaImg = loadImageWithFallback(['praca.jpeg', 'praca.jpg', 'praca.png']);
+    const pracaSelfieImg = loadImageWithFallback(['praca_selfie.jpeg', 'praca_selfie.jpg', 'praca_selfie.png']);
+    const arbustoImg = loadImageWithFallback(['arbusto.png', 'arbusto.jpeg', 'arbusto.jpg']);
 
     let samSheet = null;
     let sarahSheet = null;
@@ -1334,6 +1399,37 @@
       drawHeartOn(ctx, x, y, size);
     }
 
+    // === ANIMAÇÃO DA TELA DE ESCOLHA DE PERSONAGEM (SÓ PULA QUEM FOI ESCOLHIDO!) ===
+    function drawSelectScreen() {
+      if (selectScreenEl.classList.contains('hidden')) return;
+
+      // Card do Sam
+      selSamCtx.clearRect(0, 0, selSamCanvas.width, selSamCanvas.height);
+      const samSelected = chosenChar === 'Sam';
+      const samBounce = samSelected ? Math.abs(Math.sin(frame * 0.16)) * -18 : 0;
+      const samPose = samSelected ? POSES.jump : POSES.idle;
+      if (samSheet) {
+        drawRegionOn(selSamCtx, samSheet, samPose, 90, 152 + samBounce, 110, 134, false);
+      }
+      if (samSelected) {
+        drawHeartOn(selSamCtx, 36, 46 + Math.sin(frame * 0.12) * 8, 9);
+        drawHeartOn(selSamCtx, 144, 40 + Math.cos(frame * 0.12) * 8, 9);
+      }
+
+      // Card da Sarah
+      selSarahCtx.clearRect(0, 0, selSarahCanvas.width, selSarahCanvas.height);
+      const sarahSelected = chosenChar === 'Sarah';
+      const sarahBounce = sarahSelected ? Math.abs(Math.sin(frame * 0.16)) * -18 : 0;
+      const sarahPose = sarahSelected ? POSES.jump : POSES.idle;
+      if (sarahSheet) {
+        drawRegionOn(selSarahCtx, sarahSheet, sarahPose, 90, 152 + sarahBounce, 110, 134, false);
+      }
+      if (sarahSelected) {
+        drawHeartOn(selSarahCtx, 36, 46 + Math.sin(frame * 0.12) * 8, 9);
+        drawHeartOn(selSarahCtx, 144, 40 + Math.cos(frame * 0.12) * 8, 9);
+      }
+    }
+
     // === ANIMAÇÃO DO SAM E DA SARAH DANÇANDO NA TELA DO CRONÔMETRO ===
     function drawDanceScreen() {
       if (lockScreen.classList.contains('hidden')) return;
@@ -1427,6 +1523,7 @@
 
     function draw() {
       drawDanceScreen();
+      drawSelectScreen();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (stage === 3) return;
 
