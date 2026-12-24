@@ -286,16 +286,8 @@
       line-height: 1.35;
       border: 1px solid rgba(255,255,255,0.12);
     }
-    .msg.npc {
-      align-self: flex-start;
-      background: #202c33;
-      color: #fff;
-    }
-    .msg.me {
-      align-self: flex-end;
-      background: #005c4b;
-      color: #e9edef;
-    }
+    .msg.npc { align-self: flex-start; background: #202c33; color: #fff; }
+    .msg.me { align-self: flex-end; background: #005c4b; color: #e9edef; }
     .msg.sys {
       align-self: center;
       background: rgba(244,197,66,0.18);
@@ -324,9 +316,69 @@
       text-align: left;
       cursor: pointer;
     }
-    .reply-btn:hover, .reply-btn:active {
-      background: #25d366;
-      color: #0b141a;
+    .reply-btn:hover, .reply-btn:active { background: #25d366; color: #0b141a; }
+
+    /* Fase 5: Mini Jogo da Memória */
+    .memory-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(26, 22, 37, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 14px 14px;
+      z-index: 42;
+    }
+    .memory-overlay.active { display: flex; }
+    .memory-title {
+      font-size: clamp(15px, 2.5vw, 22px);
+      color: #f4c542;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .memory-sub {
+      font-size: clamp(11px, 1.8vw, 13px);
+      color: #ffd1dc;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 110px));
+      gap: 10px;
+      justify-content: center;
+    }
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      background: #3b2d54;
+      border: 3px solid #f4c542;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: clamp(22px, 4vw, 34px);
+      color: #fff;
+      box-shadow: 0 4px 0 #000;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .mem-card:active { transform: translateY(2px); }
+    .mem-card.flipped, .mem-card.matched {
+      background: #ffd1dc;
+      color: #1a1625;
+      border-color: #ff4d79;
+    }
+    .mem-card.matched {
+      opacity: 0.78;
+      cursor: default;
+    }
+    .mem-label {
+      font-size: clamp(9px, 1.3vw, 11px);
+      font-weight: bold;
+      margin-top: 2px;
+      color: #1a1625;
     }
 
     .controls {
@@ -410,6 +462,13 @@
         <div class="chat-replies" id="chatReplies"></div>
       </div>
     </div>
+
+    <!-- Fase 5: Mini Jogo da Memória -->
+    <div class="memory-overlay" id="memoryOverlay">
+      <div class="memory-title">🧩 Jogo da Memória • Nossas Lembranças</div>
+      <div class="memory-sub" id="memorySub">Encontre todos os 6 pares para tirar nossa selfie na praça!</div>
+      <div class="memory-grid" id="memoryGrid"></div>
+    </div>
   </div>
 
   <div class="controls">
@@ -442,6 +501,9 @@
     const chatReplies = document.getElementById('chatReplies');
     const chatBar = document.getElementById('chatBar');
     const chatPct = document.getElementById('chatPct');
+    const memoryOverlay = document.getElementById('memoryOverlay');
+    const memoryGrid = document.getElementById('memoryGrid');
+    const memorySub = document.getElementById('memorySub');
 
     let gameStarted = false;
     let chosenChar = 'Sam';
@@ -451,9 +513,9 @@
     let foundEachOther = false;
     let frame = 0;
     let celebrationParticles = [];
-
-    // Cutscene do beijo na Fase 4
     let showKissCutscene = false;
+    let showParkSelfie = false;
+    let memoryActive = false;
 
     window.escolherPersonagem = function(nome) {
       chosenChar = nome;
@@ -502,6 +564,8 @@
     const refeitorioImg = loadImageWithFallback(['refeitorio.2.jpeg', 'refeitorio.2.jpg', 'refeitorio.png']);
     const consultorioImg = loadImageWithFallback(['consultorio.jpg', 'consultorio.jpeg', 'consultorio.png']);
     const beijoImg = loadImageWithFallback(['beijo.jpg', 'beijo.jpeg', 'beijo.png']);
+    const pracaImg = loadImageWithFallback(['praca.jpg', 'praca.jpeg', 'praca.png']);
+    const pracaSelfieImg = loadImageWithFallback(['praca_selfie.jpg', 'praca_selfie.jpeg', 'praca_selfie.png']);
 
     let samSheet = null;
     let sarahSheet = null;
@@ -636,15 +700,22 @@
     ];
     const keys = { left: false, right: false, jump: false };
 
-    function setupStage1() {
-      stage = 1;
-      recepcaoDone = false;
-      dialogOpen = false;
-      foundEachOther = false;
+    function hideAllOverlays() {
       dialogPanel.classList.remove('active');
       btnNextStage.classList.remove('active');
       chatOverlay.classList.remove('active');
+      memoryOverlay.classList.remove('active');
+      dialogOpen = false;
+      memoryActive = false;
       showKissCutscene = false;
+      showParkSelfie = false;
+    }
+
+    function setupStage1() {
+      stage = 1;
+      recepcaoDone = false;
+      foundEachOther = false;
+      hideAllOverlays();
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
       player.x = 740; player.y = GROUND_Y; player.facing = -1;
@@ -656,28 +727,13 @@
     function startStage2() {
       stage = 2;
       recepcaoDone = true;
-      dialogOpen = false;
       foundEachOther = false;
-      dialogPanel.classList.remove('active');
-      btnNextStage.classList.remove('active');
-      chatOverlay.classList.remove('active');
-      showKissCutscene = false;
+      hideAllOverlays();
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
-
-      player.x = 760;
-      player.y = GROUND_Y;
-      player.facing = -1;
-
-      npc.x = 220;
-      npc.y = 382;
-
-      hearts.forEach((h, i) => {
-        h.x = [600, 470, 350][i];
-        h.y = [350, 300, 350][i];
-        h.collected = false;
-      });
-
+      player.x = 760; player.y = GROUND_Y; player.facing = -1;
+      npc.x = 220; npc.y = 382;
+      hearts.forEach((h, i) => { h.x = [600, 470, 350][i]; h.y = [350, 300, 350][i]; h.collected = false; });
       stageLabel.textContent = `Fase 2: O Refeitório (${player.name})`;
       rightLabel.textContent = '❤️ 0 / 3';
     }
@@ -725,23 +781,17 @@
 
     function startStage3() {
       stage = 3;
-      dialogOpen = false;
       foundEachOther = false;
-      dialogPanel.classList.remove('active');
-      btnNextStage.classList.remove('active');
+      hideAllOverlays();
       chatOverlay.classList.add('active');
-      showKissCutscene = false;
-
       const other = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
       chatContact.textContent = `💬 ${other} • online`;
       stageLabel.textContent = 'Fase 3: WhatsApp & Fofocas';
       rightLabel.textContent = '💬 Conexão';
-
       chatMessages.innerHTML = '';
       chatReplies.innerHTML = '';
       chatIdx = 0;
       updateChatBar(0);
-
       addChatMsg('A conversa saiu do trabalho e virou a melhor parte do dia...', 'sys');
       setTimeout(() => showChatRound(), 400);
     }
@@ -766,12 +816,10 @@
         playTone(880, 0.28, 'triangle', 0.08);
         return;
       }
-
       const round = chatRounds[chatIdx];
       playTone(620, 0.09, 'square', 0.04);
       addChatMsg(round.incoming, 'npc');
       chatReplies.innerHTML = '';
-
       round.replies.forEach(r => {
         const btn = document.createElement('button');
         btn.className = 'reply-btn';
@@ -792,53 +840,25 @@
       });
     }
 
-    // === FASE 4: CONSULTÓRIO ODONTOLÓGICO ===
+    // === FASE 4: CONSULTÓRIO ===
     const consultorioSteps = [
-      {
-        type: 'dialog',
-        speaker: 'Sam',
-        text: 'Nossa... lembra desse consultório da empresa? Quando a gente entrou aqui, o coração parecia que ia sair pela boca...'
-      },
-      {
-        type: 'dialog',
-        speaker: 'Sarah',
-        text: 'Como vou esquecer? A gente trancou a porta, ninguém vendo, o silêncio... e de repente, não deu mais para disfarçar.'
-      },
-      {
-        type: 'dialog',
-        speaker: 'Sam',
-        text: 'Foi o nosso momento. O primeiro beijo de verdade... carinhoso, cúmplice... inesquecível.'
-      },
-      {
-        type: 'dialog',
-        speaker: 'Sarah',
-        text: 'Foi o dia em que tudo mudou para sempre. A nossa história começou a ser escrita de verdade aqui... ❤️'
-      }
+      { type: 'dialog', speaker: 'Sam', text: 'Nossa... lembra desse consultório da empresa? Quando a gente entrou aqui, o coração parecia que ia sair pela boca...' },
+      { type: 'dialog', speaker: 'Sarah', text: 'Como vou esquecer? A gente trancou a porta, ninguém vendo, o silêncio... e de repente, não deu mais para disfarçar.' },
+      { type: 'dialog', speaker: 'Sam', text: 'Foi o nosso momento. O primeiro beijo de verdade... carinhoso, cúmplice... inesquecível.' },
+      { type: 'dialog', speaker: 'Sarah', text: 'Foi o dia em que tudo mudou para sempre. A nossa história começou a ser escrita de verdade aqui... ❤️' }
     ];
     let consultorioIdx = 0;
 
     function startStage4() {
       stage = 4;
-      dialogOpen = false;
       foundEachOther = false;
-      showKissCutscene = false;
-      dialogPanel.classList.remove('active');
-      btnNextStage.classList.remove('active');
-      chatOverlay.classList.remove('active');
-
+      hideAllOverlays();
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
-
-      player.x = 120;
-      player.y = GROUND_Y;
-      player.facing = 1;
-
-      // NPC perto da cadeira odontológica à direita
-      npc.x = 690;
-      npc.y = GROUND_Y;
-
+      player.x = 120; player.y = GROUND_Y; player.facing = 1;
+      npc.x = 690; npc.y = GROUND_Y;
       stageLabel.textContent = 'Fase 4: O Consultório Odontológico';
-      rightLabel.textContent = `Vá até ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'} ◀`;
+      rightLabel.textContent = `Vá até ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'} ▶`;
     }
 
     function openConsultorioDialog() {
@@ -855,7 +875,6 @@
       speakerEl.textContent = step.speaker;
       dialogTextEl.textContent = step.text;
       optionsBox.innerHTML = '';
-
       const btn = document.createElement('button');
       btn.className = 'next-btn';
       const isLast = consultorioIdx >= consultorioSteps.length - 1;
@@ -877,13 +896,101 @@
       optionsBox.appendChild(btn);
     }
 
+    // === FASE 5: A PRAÇA + ESCONDE-ESCONDE + JOGO DA MEMÓRIA ===
+    function startStage5() {
+      stage = 5;
+      foundEachOther = false;
+      hideAllOverlays();
+      player.name = chosenChar;
+      npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
+      player.x = 120; player.y = GROUND_Y; player.facing = 1;
+      // Sarah/Sam escondido(a) perto do pergolado à direita
+      npc.x = 760; npc.y = GROUND_Y;
+      stageLabel.textContent = 'Fase 5: A Praça à Tarde';
+      rightLabel.textContent = `Encontre ${npc.name === 'Sarah' ? 'a Sarah' : 'o Sam'}!`;
+    }
+
+    const memoryItems = [
+      { id: 'sam',    icon: '👦🏾', label: 'Sam' },
+      { id: 'sarah',  icon: '👩🏻‍🦰', label: 'Sarah' },
+      { id: 'violao', icon: '🎸', label: 'Violão' },
+      { id: 'batom',  icon: '💄', label: 'Batom' },
+      { id: 'coracao',icon: '❤️', label: 'Nós dois' },
+      { id: 'selfie', icon: '📸', label: 'Selfie' }
+    ];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let lockBoard = false;
+
+    function openMemoryGame() {
+      if (memoryActive) return;
+      memoryActive = true;
+      keys.left = keys.right = keys.jump = false;
+      memoryOverlay.classList.add('active');
+      memoryGrid.innerHTML = '';
+      memorySub.textContent = 'Encontre todos os 6 pares para tirar nossa selfie na praça!';
+      flippedCards = [];
+      matchedPairs = 0;
+      lockBoard = false;
+
+      const deck = [...memoryItems, ...memoryItems]
+        .sort(() => Math.random() - 0.5);
+
+      deck.forEach(item => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mem-card';
+        card.dataset.id = item.id;
+        card.innerHTML = '<span>?</span>';
+        card.onclick = () => flipCard(card, item);
+        memoryGrid.appendChild(card);
+      });
+    }
+
+    function flipCard(card, item) {
+      if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      playTone(520, 0.08, 'square', 0.04);
+      card.classList.add('flipped');
+      card.innerHTML = `<span>${item.icon}</span><span class="mem-label">${item.label}</span>`;
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        const [a, b] = flippedCards;
+        if (a.dataset.id === b.dataset.id) {
+          a.classList.add('matched');
+          b.classList.add('matched');
+          matchedPairs++;
+          playTone(784, 0.14, 'triangle', 0.07);
+          flippedCards = [];
+          memorySub.textContent = `Pares encontrados: ${matchedPairs} / ${memoryItems.length}`;
+          if (matchedPairs === memoryItems.length) {
+            setTimeout(() => {
+              memoryOverlay.classList.remove('active');
+              memoryActive = false;
+              foundEachOther = true;
+              showParkSelfie = true;
+              spawnHeartsBurst(canvas.width / 2, canvas.height / 2 - 40);
+              playTone(880, 0.3, 'triangle', 0.08);
+              btnNextStage.textContent = '↺ Jogar Novamente desde o Início';
+              btnNextStage.classList.add('active');
+            }, 650);
+          }
+        } else {
+          lockBoard = true;
+          setTimeout(() => {
+            a.classList.remove('flipped'); a.innerHTML = '<span>?</span>';
+            b.classList.remove('flipped'); b.innerHTML = '<span>?</span>';
+            flippedCards = [];
+            lockBoard = false;
+          }, 700);
+        }
+      }
+    }
+
     function avancarFase() {
       if (stage === 2) startStage3();
-      else if (stage === 4) {
-        // Fase 5 será a Praça à Tarde!
-        alert('Cenário da Fase 5 (A Praça à Tarde) em breve!');
-        setupStage1();
-      }
+      else if (stage === 4) startStage5();
+      else setupStage1();
     }
 
     // === DIÁLOGOS FASE 1 ===
@@ -972,11 +1079,12 @@
       if (stage === 1) startStage2();
       else if (stage === 2) startStage3();
       else if (stage === 3) startStage4();
+      else if (stage === 4) startStage5();
       else setupStage1();
     };
 
     window.addEventListener('keydown', (e) => {
-      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene) return;
+      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene || showParkSelfie || memoryActive) return;
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); keys.jump = true; }
@@ -989,7 +1097,7 @@
 
     function bindBtn(id, key) {
       const el = document.getElementById(id);
-      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen && stage !== 3 && !showKissCutscene) keys[key] = true; };
+      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen && stage !== 3 && !showKissCutscene && !showParkSelfie && !memoryActive) keys[key] = true; };
       const up = (e) => { e.preventDefault(); keys[key] = false; };
       el.addEventListener('touchstart', down, { passive: false });
       el.addEventListener('touchend', up, { passive: false });
@@ -1036,7 +1144,7 @@
         pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.15; pt.life--;
         if (pt.life <= 0) celebrationParticles.splice(i, 1);
       }
-      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene) return;
+      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene || showParkSelfie || memoryActive) return;
 
       if (!foundEachOther) {
         const speed = 5.2;
@@ -1078,6 +1186,10 @@
       if (stage === 4 && !foundEachOther && Math.abs(player.x - npc.x) < 110) {
         openConsultorioDialog();
       }
+
+      if (stage === 5 && !foundEachOther && !memoryActive && Math.abs(player.x - npc.x) < 120) {
+        openMemoryGame();
+      }
     }
 
     function draw() {
@@ -1087,27 +1199,37 @@
       if (stage === 4 && showKissCutscene && beijoImg.complete && beijoImg.naturalWidth > 0) {
         ctx.drawImage(beijoImg, 0, 0, canvas.width, canvas.height);
         celebrationParticles.forEach(pt => drawHeart(pt.x, pt.y, 11));
-        if (Math.sin(frame * 0.05) > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.65)';
-          ctx.fillRect(190, 420, 580, 70);
-          ctx.strokeStyle = '#f4c542';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(190, 420, 580, 70);
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 18px Courier New';
-          ctx.textAlign = 'center';
-          ctx.fillText('❤️ Um beijo inesquecível... o começo de tudo! ❤️', canvas.width / 2, 452);
-          ctx.font = '13px Courier New';
-          ctx.fillStyle = '#ffd1dc';
-          ctx.fillText('Nesse consultório, a nossa cumplicidade virou amor.', canvas.width / 2, 475);
-          ctx.textAlign = 'left';
-        }
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(190, 420, 580, 70);
+        ctx.strokeStyle = '#f4c542'; ctx.lineWidth = 3;
+        ctx.strokeRect(190, 420, 580, 70);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText('❤️ Um beijo inesquecível... o começo de tudo! ❤️', canvas.width / 2, 452);
+        ctx.font = '13px Courier New'; ctx.fillStyle = '#ffd1dc';
+        ctx.fillText('Nesse consultório, a nossa cumplicidade virou amor.', canvas.width / 2, 475);
+        ctx.textAlign = 'left';
+        return;
+      }
+
+      if (stage === 5 && showParkSelfie && pracaSelfieImg.complete && pracaSelfieImg.naturalWidth > 0) {
+        ctx.drawImage(pracaSelfieImg, 0, 0, canvas.width, canvas.height);
+        celebrationParticles.forEach(pt => drawHeart(pt.x, pt.y, 11));
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(160, 420, 640, 70);
+        ctx.strokeStyle = '#f4c542'; ctx.lineWidth = 3;
+        ctx.strokeRect(160, 420, 640, 70);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText('📸 Selfie na praça • Memórias que ficam ❤️', canvas.width / 2, 452);
+        ctx.font = '13px Courier New'; ctx.fillStyle = '#ffd1dc';
+        ctx.fillText('Mesmo com todas as dificuldades, estar junto valeu cada segundo.', canvas.width / 2, 475);
+        ctx.textAlign = 'left';
         return;
       }
 
       let bg = recepcaoImg;
       if (stage === 2) bg = refeitorioImg;
       else if (stage === 4) bg = consultorioImg;
+      else if (stage === 5) bg = pracaImg;
 
       if (bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
       else { ctx.fillStyle = '#2d2342'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
@@ -1116,21 +1238,20 @@
       if (!foundEachOther) {
         ctx.beginPath(); ctx.ellipse(player.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
       }
-      if (stage === 1 || stage === 4) {
+      if (stage === 1 || stage === 4 || stage === 5) {
         ctx.beginPath(); ctx.ellipse(npc.x, GROUND_Y - 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      if (stage === 1 && !dialogOpen && !recepcaoDone && gameStarted) {
-        drawHeart(npc.x, npc.y - npc.h - 20 + Math.sin(frame * 0.1) * 5, 14);
-      }
-      if (stage === 4 && !dialogOpen && !foundEachOther) {
+      if ((stage === 1 && !dialogOpen && !recepcaoDone && gameStarted) ||
+          (stage === 4 && !dialogOpen && !foundEachOther) ||
+          (stage === 5 && !foundEachOther && !memoryActive)) {
         drawHeart(npc.x, npc.y - npc.h - 20 + Math.sin(frame * 0.1) * 5, 16);
       }
       if (stage === 2) {
         hearts.forEach((h, idx) => { if (!h.collected) drawHeart(h.x, h.y + Math.sin(frame * 0.08 + idx) * 7, 18); });
       }
 
-      if (stage === 1 || stage === 4 || !bandejaSheet) {
+      if (stage === 1 || stage === 4 || stage === 5 || !bandejaSheet) {
         const activeSheet = player.name === 'Sam' ? samSheet : sarahSheet;
         const npcSheet = player.name === 'Sam' ? sarahSheet : samSheet;
         drawRegion(npcSheet, POSES[(foundEachOther || dialogOpen) ? 'jump' : 'idle'], npc.x, npc.y, npc.w, npc.h, false);
@@ -1158,15 +1279,12 @@
       if (stage === 2 && foundEachOther) {
         ctx.fillStyle = 'rgba(0,0,0,0.78)';
         ctx.fillRect(190, 90, 580, 92);
-        ctx.strokeStyle = '#f4c542';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#f4c542'; ctx.lineWidth = 4;
         ctx.strokeRect(190, 90, 580, 92);
-        ctx.fillStyle = '#fff';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
         ctx.font = 'bold 25px Courier New';
         ctx.fillText('❤️ Foi aqui que tudo começou! ❤️', canvas.width / 2, 130);
-        ctx.font = '17px Courier New';
-        ctx.fillStyle = '#ffd1dc';
+        ctx.font = '17px Courier New'; ctx.fillStyle = '#ffd1dc';
         ctx.fillText('Nossos almoços no refeitório mudaram tudo.', canvas.width / 2, 162);
         ctx.textAlign = 'left';
       }
