@@ -456,20 +456,21 @@
       jump: { x: 0.36, y: 0.66, w: 0.28, h: 0.33 }
     };
 
-    // Recortes limpos (tira o pedacinho de cabelo da Sarah à esquerda)
-    const BANDEJA_POSES = {
-      Sam: {
-        front: { x: 0.03, y: 0.04, w: 0.26, h: 0.44 },
-        walkR: { x: 0.32, y: 0.14, w: 0.19, h: 0.34 },
-        walkL: { x: 0.51, y: 0.14, w: 0.19, h: 0.34 },
-        sit:   { x: 0.74, y: 0.14, w: 0.24, h: 0.34 }
-      },
-      Sarah: {
-        front: { x: 0.03, y: 0.51, w: 0.27, h: 0.46 },
-        walkR: { x: 0.32, y: 0.63, w: 0.19, h: 0.34 },
-        walkL: { x: 0.51, y: 0.63, w: 0.19, h: 0.34 },
-        sit:   { x: 0.75, y: 0.62, w: 0.24, h: 0.35 }
-      }
+   // Recortes limpos sem a mesinha desenhada embaixo
+const BANDEJA_POSES = {
+  Sam: {
+    front: { x: 0.03, y: 0.04, w: 0.26, h: 0.44 },
+    walkR: { x: 0.32, y: 0.14, w: 0.19, h: 0.34 },
+    walkL: { x: 0.51, y: 0.14, w: 0.19, h: 0.34 },
+    sit:   { x: 0.74, y: 0.14, w: 0.24, h: 0.21 }
+  },
+  Sarah: {
+    front: { x: 0.03, y: 0.51, w: 0.27, h: 0.46 },
+    walkR: { x: 0.32, y: 0.63, w: 0.19, h: 0.34 },
+    walkL: { x: 0.51, y: 0.63, w: 0.19, h: 0.34 },
+    sit:   { x: 0.75, y: 0.62, w: 0.24, h: 0.21 }
+  }
+};
     };
 
     const GROUND_Y = 478;
@@ -718,7 +719,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const bg = stage === 1 ? recepcaoImg : refeitorioImg;
       if (bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
-      else { ctx.fillStyle = '#2d2342'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      else { ctx.fillStyle = '#2d2342'; ctx.fillRect(126, 86, canvas.width, canvas.height); }
 
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
       if (!foundEachOther) {
