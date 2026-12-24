@@ -456,21 +456,20 @@
       jump: { x: 0.36, y: 0.66, w: 0.28, h: 0.33 }
     };
 
-   // Recortes limpos sem a mesinha desenhada embaixo
-const BANDEJA_POSES = {
-  Sam: {
-    front: { x: 0.03, y: 0.04, w: 0.26, h: 0.44 },
-    walkR: { x: 0.32, y: 0.14, w: 0.19, h: 0.34 },
-    walkL: { x: 0.51, y: 0.14, w: 0.19, h: 0.34 },
-    sit:   { x: 0.74, y: 0.14, w: 0.24, h: 0.21 }
-  },
-  Sarah: {
-    front: { x: 0.03, y: 0.51, w: 0.27, h: 0.46 },
-    walkR: { x: 0.32, y: 0.63, w: 0.19, h: 0.34 },
-    walkL: { x: 0.51, y: 0.63, w: 0.19, h: 0.34 },
-    sit:   { x: 0.75, y: 0.62, w: 0.24, h: 0.21 }
-  }
-};
+    // Recortes limpos sem a mesinha extra desenhada embaixo e sem sobra de cabelo
+    const BANDEJA_POSES = {
+      Sam: {
+        front: { x: 0.03, y: 0.04, w: 0.26, h: 0.44 },
+        walkR: { x: 0.32, y: 0.14, w: 0.19, h: 0.34 },
+        walkL: { x: 0.51, y: 0.14, w: 0.19, h: 0.34 },
+        sit:   { x: 0.74, y: 0.14, w: 0.24, h: 0.21 }
+      },
+      Sarah: {
+        front: { x: 0.03, y: 0.51, w: 0.27, h: 0.46 },
+        walkR: { x: 0.32, y: 0.63, w: 0.19, h: 0.34 },
+        walkL: { x: 0.51, y: 0.63, w: 0.19, h: 0.34 },
+        sit:   { x: 0.75, y: 0.62, w: 0.24, h: 0.21 }
+      }
     };
 
     const GROUND_Y = 478;
@@ -505,14 +504,12 @@ const BANDEJA_POSES = {
       player.name = chosenChar;
       npc.name = chosenChar === 'Sam' ? 'Sarah' : 'Sam';
 
-      // Jogador começa perto do balcão de comida à direita
       player.x = 760;
       player.y = GROUND_Y;
       player.facing = -1;
 
-      // NPC já está sentado na mesa de madeira à esquerda do cenário
       npc.x = 220;
-      npc.y = 408;
+      npc.y = 382;
 
       hearts.forEach((h, i) => {
         h.x = [600, 470, 350][i];
@@ -710,7 +707,7 @@ const BANDEJA_POSES = {
         if (Math.abs(player.x - npc.x) < 130 && count === hearts.length && !foundEachOther) {
           foundEachOther = true;
           playTone(880, 0.25, 'triangle', 0.08);
-          spawnHeartsBurst(npc.x + 52, npc.y - 90);
+          spawnHeartsBurst(npc.x + 52, npc.y - 60);
         }
       }
     }
@@ -719,7 +716,7 @@ const BANDEJA_POSES = {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const bg = stage === 1 ? recepcaoImg : refeitorioImg;
       if (bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
-      else { ctx.fillStyle = '#2d2342'; ctx.fillRect(126, 86, canvas.width, canvas.height); }
+      else { ctx.fillStyle = '#2d2342'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
       if (!foundEachOther) {
@@ -747,10 +744,10 @@ const BANDEJA_POSES = {
         drawRegion(activeSheet, POSES[pose], player.x, player.y, player.w, player.h, flip);
       } else {
         const npcSet = BANDEJA_POSES[npc.name];
-        drawRegion(bandejaSheet, npcSet.sit, npc.x, npc.y, 126, 126, false);
+        drawRegion(bandejaSheet, npcSet.sit, npc.x, 382, 126, 86, false);
         const pSet = BANDEJA_POSES[player.name];
         if (foundEachOther) {
-          drawRegion(bandejaSheet, pSet.sit, npc.x + 105, npc.y, 126, 126, false);
+          drawRegion(bandejaSheet, pSet.sit, npc.x + 108, 382, 126, 86, false);
         } else {
           let pRegion = pSet.front;
           if (player.moving) pRegion = player.facing === 1 ? pSet.walkR : pSet.walkL;
