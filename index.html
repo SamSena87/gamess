@@ -29,7 +29,7 @@
       padding: 10px 8px 18px;
     }
 
-    /* === TELA DE BLOQUEIO / FLIPERAMA REAL EM PIXEL ART === */
+    /* === TELA DE BLOQUEIO / FLIPERAMA (DESATIVADA) === */
     .lock-screen {
       position: fixed;
       inset: 0;
@@ -55,16 +55,16 @@
     }
     .crt-content {
       position: absolute;
-      top: 26%;
-      left: 31.5%;
-      width: 37%;
-      height: 36%;
+      top: 32.5%;
+      left: 25.5%;
+      width: 49%;
+      height: 36.5%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       text-align: center;
-      padding: 2px;
+      padding: 10px 8px;
     }
     .countdown-label {
       font-size: clamp(6px, 1vw, 11px);
@@ -902,8 +902,8 @@
   <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
   <audio id="creditsMusic" src="musica_creditos.mp3" loop preload="auto"></audio>
 
-  <!-- Tela de Bloqueio / Fliperama com Cronômetro -->
-  <div class="lock-screen" id="lockScreen">
+  <!-- Tela de Bloqueio / Fliperama -->
+  <div class="lock-screen hidden" id="lockScreen">
     <div class="arcade-stage">
       <div class="crt-content">
         <div>
@@ -1076,6 +1076,8 @@
     const rhythmBoard = document.getElementById('rhythmBoard');
     const lyricBanner = document.getElementById('lyricBanner');
     const creditsOverlay = document.getElementById('creditsOverlay');
+    const lockScreen = document.getElementById('lockScreen');
+    const countdownTimer = document.getElementById('countdownTimer');
 
     let gameStarted = false;
     let chosenChar = 'Sam';
@@ -1283,7 +1285,7 @@
       bandejaSheet = img;
       setTimeout(() => { const c = removeBlackBg(img); if (c) bandejaSheet = c; }, 120);
     });
-  loadImageWithFallback([
+    loadImageWithFallback([
       'sam_tocando_1.jpeg', 'sam_tocando_1.jpg', 'sam_tocando_1.png',
       'sam_tocando _1.jpeg', 'sam_tocando _1.jpg', 'sam_tocando _1.png',
       'sam_tocando.jpeg', 'sam_tocando.jpg', 'sam_tocando.png'
@@ -1361,6 +1363,18 @@
       }
       showKissCutscene = false;
       showParkSelfie = false;
+    }
+
+    function returnToCover() {
+      hideAllOverlays();
+      lockScreen.classList.add('hidden');
+      gameStarted = false;
+      if (bgMusic) { bgMusic.pause(); bgMusic.currentTime = 0; }
+      coverEl.classList.remove('hidden');
+      selectScreenEl.classList.add('hidden');
+      stage = 1;
+      stageLabel.textContent = 'Fase 1: A Recepção';
+      rightLabel.textContent = 'Vá até a Sarah ◀';
     }
 
     function setupStage1() {
@@ -1751,9 +1765,7 @@
         }
       }
 
-      // Sam tocando violão (esquerda)
-      const samRC = document.getElementById('samRhythmCanvas');
-      // Sam tocando violão (esquerda) — com fallback para samSheet caso não carregue
+      // Sam tocando violão (esquerda) — com fallback para samSheet
       const samRC = document.getElementById('samRhythmCanvas');
       if (samRC) {
         const sctx = samRC.getContext('2d');
@@ -1854,17 +1866,7 @@
       else if (stage === 4) startStage5();
       else if (stage === 5) startStage6();
       else if (stage === 6) showCredits();
-      else {
-        hideAllOverlays();
-        lockScreen.classList.add('hidden');
-        gameStarted = false;
-        if (bgMusic) { bgMusic.pause(); bgMusic.currentTime = 0; }
-        coverEl.classList.remove('hidden');
-        selectScreenEl.classList.add('hidden');
-        stage = 1;
-        stageLabel.textContent = 'Fase 1: A Recepção';
-        rightLabel.textContent = 'Vá até a Sarah ◀';
-      }
+      else returnToCover();
     }
 
     // === DIÁLOGOS FASE 1 ===
@@ -1956,10 +1958,7 @@
       else if (stage === 4) startStage5();
       else if (stage === 5) startStage6();
       else if (stage === 6) showCredits();
-      else {
-        setupStage1();
-        startMusic();
-      }
+      else returnToCover();
     };
 
     window.addEventListener('keydown', (e) => {
@@ -2059,33 +2058,6 @@
       }
     }
 
-    function drawDanceScreen() {
-      if (lockScreen.classList.contains('hidden')) return;
-      dctx.clearRect(0, 0, danceCanvas.width, danceCanvas.height);
-
-      dctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
-      dctx.lineWidth = 2;
-      dctx.beginPath();
-      dctx.moveTo(40, 142);
-      dctx.lineTo(480, 142);
-      dctx.stroke();
-
-      const beat = Math.floor(frame / 14) % 4;
-      const bounceSam = Math.abs(Math.sin(frame * 0.14)) * -14;
-      const bounceSarah = Math.abs(Math.sin(frame * 0.14 + 0.9)) * -14;
-      const poseSam = beat % 2 === 0 ? POSES.walk : POSES.jump;
-      const poseSarah = beat % 2 === 0 ? POSES.jump : POSES.walk;
-      const flipSam = beat >= 2;
-      const flipSarah = beat < 2;
-
-      if (samSheet) drawRegionOn(dctx, samSheet, poseSam, 155, 142 + bounceSam, 98, 128, flipSam);
-      if (sarahSheet) drawRegionOn(dctx, sarahSheet, poseSarah, 365, 142 + bounceSarah, 98, 128, flipSarah);
-
-      drawHeartOn(dctx, 260, 72 + Math.sin(frame * 0.1) * 10, 14);
-      drawHeartOn(dctx, 222, 46 + Math.cos(frame * 0.12) * 8, 9);
-      drawHeartOn(dctx, 298, 46 + Math.sin(frame * 0.12 + 1) * 8, 9);
-    }
-
     function update() {
       frame++;
       for (let i = celebrationParticles.length - 1; i >= 0; i--) {
@@ -2150,7 +2122,6 @@
     }
 
     function draw() {
-      drawDanceScreen();
       drawSelectScreen();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (stage === 3 || stage === 6 || stage === 7) return;
@@ -2256,41 +2227,10 @@
       }
     }
 
-    // === BLOQUEIO COM CONTAGEM REGRESSIVA ATÉ MEIA-NOITE (25/12/2026 00:00 -03:00) ===
-    const UNLOCK_TIME = new Date('2026-12-25T00:00:00-03:00').getTime();
-    const lockScreen = document.getElementById('lockScreen');
-    const countdownTimer = document.getElementById('countdownTimer');
+    // === LIBERADO DIRETO NA CAPA ===
     const isTestMode = true;
-
-    function updateCountdown() {
-      if (isTestMode) {
-        lockScreen.classList.add('hidden');
-        return true;
-      }
-
-      const now = Date.now();
-      const diff = UNLOCK_TIME - now;
-
-      if (diff <= 0) {
-        lockScreen.classList.add('hidden');
-        return true;
-      }
-
-      const h = Math.floor(diff / (1000 * 60 * 60));
-      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const s = Math.floor((diff % (1000 * 60)) / 1000);
-
-      countdownTimer.textContent =
-        String(h).padStart(2, '0') + ':' +
-        String(m).padStart(2, '0') + ':' +
-        String(s).padStart(2, '0');
-      return false;
-    }
-
-    if (!updateCountdown()) {
-      const lockInterval = setInterval(() => {
-        if (updateCountdown()) clearInterval(lockInterval);
-      }, 1000);
+    if (isTestMode) {
+      lockScreen.classList.add('hidden');
     }
 
     function loop() { update(); updateRhythm(); draw(); requestAnimationFrame(loop); }
