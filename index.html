@@ -14,6 +14,7 @@
   <link rel="preload" as="image" href="recepcao.jpeg">
   <link rel="preload" as="image" href="palco_magico.jpeg">
   <link rel="preload" as="image" href="sam_tocando_1.jpeg">
+  <link rel="preload" as="image" href="creditos.jpeg">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -551,7 +552,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 48px 12px 12px;
+      padding: 46px 10px 10px;
       z-index: 44;
     }
     .rhythm-overlay.active { display: flex; }
@@ -560,13 +561,13 @@
       background: rgba(16, 10, 30, 0.85);
       border: 2px solid #ffe066;
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 7px 12px;
       text-align: center;
       max-width: 92%;
       color: #fff;
       font-family: 'Press Start 2P', 'Courier New', monospace;
-      font-size: clamp(9px, 1.5vw, 13px);
-      line-height: 1.5;
+      font-size: clamp(8px, 1.4vw, 12px);
+      line-height: 1.45;
       text-shadow: 2px 2px 0 #000;
       box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
@@ -579,10 +580,10 @@
       width: 100%;
       flex: 1;
       max-height: 290px;
-      margin: 6px 0;
+      margin: 4px 0;
     }
     .rhythm-char-canvas {
-      width: clamp(82px, 18vw, 140px);
+      width: clamp(82px, 18vw, 145px);
       height: auto;
       image-rendering: pixelated;
     }
@@ -591,7 +592,7 @@
       position: relative;
       width: min(320px, 56vw);
       height: 100%;
-      max-height: 270px;
+      max-height: 265px;
       background: rgba(10, 8, 22, 0.72);
       border: 3px solid #f4c542;
       border-radius: 12px;
@@ -638,7 +639,7 @@
       width: min(360px, 92vw);
     }
     .r-btn {
-      height: 50px;
+      height: 48px;
       border: 3px solid #fff;
       border-radius: 10px;
       font-family: 'Press Start 2P', 'Courier New', monospace;
@@ -655,6 +656,84 @@
     .r-btn.b1 { background: #ff4d79; }
     .r-btn.b2 { background: #e6b800; color: #1a1625; text-shadow: none; }
     .r-btn.b3 { background: #3498db; }
+
+    .rhythm-retry-btn {
+      display: none;
+      margin-top: 6px;
+      background: #2ecc71;
+      color: #1a1625;
+      border: 3px solid #fff;
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #000;
+    }
+    .rhythm-retry-btn.active { display: inline-block; }
+
+    /* === TELA DE CRÉDITOS FINAL (ESTÁTICA) === */
+    .credits-overlay {
+      position: absolute;
+      inset: 0;
+      background: #0d0f1a url('creditos.jpeg') center / cover no-repeat;
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 24px 28px 64px;
+      z-index: 48;
+    }
+    .credits-overlay.active { display: flex; }
+
+    .credits-card {
+      width: min(46%, 400px);
+      background: rgba(10, 12, 24, 0.72);
+      border: 2px solid #f4c542;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(2px);
+      text-align: left;
+    }
+    .credits-title {
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(11px, 1.5vw, 14px);
+      color: #ffe066;
+      margin-bottom: 12px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .credits-text {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(12px, 1.45vw, 15px);
+      line-height: 1.55;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+    .credits-sign {
+      margin-top: 12px;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(10px, 1.3vw, 13px);
+      color: #ff4d79;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    @media (max-width: 600px) {
+      .credits-overlay {
+        justify-content: center;
+        align-items: flex-end;
+        padding: 12px 12px 58px;
+      }
+      .credits-card {
+        width: 96%;
+        padding: 12px 14px;
+        background: rgba(10, 12, 24, 0.84);
+      }
+      .credits-text {
+        font-size: 11px;
+        line-height: 1.4;
+      }
+    }
 
     .controls {
       width: 100%;
@@ -821,6 +900,7 @@
 </head>
 <body>
   <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+  <audio id="creditsMusic" src="musica_creditos.mp3" loop preload="auto"></audio>
 
   <!-- Tela de Bloqueio / Fliperama com Cronômetro -->
   <div class="lock-screen" id="lockScreen">
@@ -926,6 +1006,18 @@
         <button type="button" class="r-btn b2" onclick="hitLane(2)">D</button>
         <button type="button" class="r-btn b3" onclick="hitLane(3)">F</button>
       </div>
+      <button type="button" class="rhythm-retry-btn" id="btnRetryStage6" onclick="startStage6()">↺ Tocar de Novo</button>
+    </div>
+
+    <!-- Tela Final: Créditos & Declaração (Estática) -->
+    <div class="credits-overlay" id="creditsOverlay">
+      <div class="credits-card">
+        <div class="credits-title">❤️ PARA VOCÊ, SARAH ❤️</div>
+        <p class="credits-text">
+          Essa foi apenas uma pequena demonstração feita por mim, uma maneira bem simples de tentar contar a nossa história: de como a gente se conheceu e dos momentos curtos, mas tão valiosos, que passamos juntos. Espero que você tenha amado a experiência, porque eu amei reviver e contar um pouco sobre a gente.
+        </p>
+        <div class="credits-sign">Eu te amo. — Sam ❤️</div>
+      </div>
     </div>
 
     <!-- Controles dentro da game-wrap para aparecerem em tela cheia -->
@@ -958,6 +1050,7 @@
     selSarahCtx.imageSmoothingEnabled = false;
 
     const bgMusic = document.getElementById('bgMusic');
+    const creditsMusic = document.getElementById('creditsMusic');
     const lockAudioBtn = document.getElementById('lockAudioBtn');
 
     const coverEl = document.getElementById('cover');
@@ -982,6 +1075,7 @@
     const rhythmOverlay = document.getElementById('rhythmOverlay');
     const rhythmBoard = document.getElementById('rhythmBoard');
     const lyricBanner = document.getElementById('lyricBanner');
+    const creditsOverlay = document.getElementById('creditsOverlay');
 
     let gameStarted = false;
     let chosenChar = 'Sam';
@@ -1004,7 +1098,7 @@
     window.abrirSelecao = function() {
       initAudio();
       startMusic();
-      playTone(659, 0.1, 'triangle', 0.06);
+      playTone(659, 0.1, 'triangle', 0.08);
       coverEl.classList.add('hidden');
       selectScreenEl.classList.remove('hidden');
     };
@@ -1014,7 +1108,7 @@
       chosenChar = nome;
       document.getElementById('pickSam').classList.toggle('selected', nome === 'Sam');
       document.getElementById('pickSarah').classList.toggle('selected', nome === 'Sarah');
-      playTone(nome === 'Sam' ? 523 : 659, 0.11, 'triangle', 0.06);
+      playTone(nome === 'Sam' ? 523 : 659, 0.11, 'triangle', 0.08);
     };
 
     window.iniciarJogo = function() {
@@ -1061,8 +1155,13 @@
       const icon = isMuted ? '🔇' : '🔊';
       btnMute.textContent = icon;
       lockAudioBtn.textContent = isMuted ? '🔇 Som Desligado' : '🔊 Som Ativado';
-      if (isMuted) bgMusic.pause();
-      else startMusic();
+      if (isMuted) {
+        if (bgMusic) bgMusic.pause();
+        if (creditsMusic) creditsMusic.pause();
+      } else {
+        if (stage === 7 && creditsMusic) creditsMusic.play().catch(() => {});
+        else if (stage !== 6) startMusic();
+      }
     };
 
     function initAudio() {
@@ -1072,7 +1171,7 @@
       } catch (e) {}
     }
 
-    function playTone(freq, duration = 0.16, type = 'triangle', vol = 0.06) {
+    function playTone(freq, duration = 0.16, type = 'triangle', vol = 0.08) {
       if (isMuted || !audioCtx || freq <= 0) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -1087,7 +1186,7 @@
     }
 
     function startMusic() {
-      if (isMuted) return;
+      if (isMuted || stage === 6 || stage === 7) return;
       if (useMp3 && bgMusic) {
         bgMusic.volume = 0.5;
         bgMusic.play().catch(() => {});
@@ -1095,8 +1194,8 @@
       }
       if (musicTimer) return;
       musicTimer = setInterval(() => {
-        if (!isMuted && gameStarted && stage !== 6) {
-          playTone(melody[noteIdx], 0.22, 'triangle', 0.045);
+        if (!isMuted && gameStarted && stage !== 6 && stage !== 7) {
+          playTone(melody[noteIdx], 0.22, 'triangle', 0.05);
           noteIdx = (noteIdx + 1) % melody.length;
         }
       }, 280);
@@ -1173,16 +1272,20 @@
     }
 
     loadImageWithFallback(['sam.jpeg', 'sam.jpg', 'sam.png'], (img) => {
-      setTimeout(() => { samSheet = removeBlackBg(img); }, 40);
+      samSheet = img;
+      setTimeout(() => { const c = removeBlackBg(img); if (c) samSheet = c; }, 40);
     });
     loadImageWithFallback(['sarah.jpeg', 'sarah.jpg', 'sarah.png'], (img) => {
-      setTimeout(() => { sarahSheet = removeBlackBg(img); }, 80);
+      sarahSheet = img;
+      setTimeout(() => { const c = removeBlackBg(img); if (c) sarahSheet = c; }, 80);
     });
     loadImageWithFallback(['bandeja.jpeg', 'bandeja.jpg', 'bandeja.png'], (img) => {
-      setTimeout(() => { bandejaSheet = removeBlackBg(img); }, 120);
+      bandejaSheet = img;
+      setTimeout(() => { const c = removeBlackBg(img); if (c) bandejaSheet = c; }, 120);
     });
     loadImageWithFallback(['sam_tocando_1.jpeg', 'sam_tocando_1.jpg', 'sam_tocando_1.png'], (img) => {
-      setTimeout(() => { samTocandoSheet = removeBlackBg(img); }, 160);
+      samTocandoSheet = img;
+      setTimeout(() => { const c = removeBlackBg(img); if (c) samTocandoSheet = c; }, 100);
     });
 
     function extractFaceDataUrl(sheet) {
@@ -1241,10 +1344,17 @@
       chatOverlay.classList.remove('active');
       memoryOverlay.classList.remove('active');
       rhythmOverlay.classList.remove('active');
+      creditsOverlay.classList.remove('active');
+      const retryBtn = document.getElementById('btnRetryStage6');
+      if (retryBtn) retryBtn.classList.remove('active');
       dialogOpen = false;
       memoryActive = false;
       rhythmActive = false;
       clearInterval(rhythmTimer);
+      if (creditsMusic) {
+        creditsMusic.pause();
+        creditsMusic.currentTime = 0;
+      }
       showKissCutscene = false;
       showParkSelfie = false;
     }
@@ -1351,11 +1461,11 @@
         btn.textContent = 'Ir para a Fase 4: O Consultório →';
         btn.onclick = () => startStage4();
         chatReplies.appendChild(btn);
-        playTone(880, 0.28, 'triangle', 0.08);
+        playTone(880, 0.28, 'triangle', 0.10);
         return;
       }
       const round = chatRounds[chatIdx];
-      playTone(620, 0.09, 'square', 0.04);
+      playTone(620, 0.09, 'square', 0.05);
       addChatMsg(round.incoming, 'npc');
       chatReplies.innerHTML = '';
       round.replies.forEach(r => {
@@ -1363,7 +1473,7 @@
         btn.className = 'reply-btn';
         btn.textContent = r.text;
         btn.onclick = () => {
-          playTone(784, 0.1, 'triangle', 0.06);
+          playTone(784, 0.1, 'triangle', 0.08);
           addChatMsg(r.text, 'me');
           chatReplies.innerHTML = '';
           const pct = Math.round(((chatIdx + 1) / chatRounds.length) * 100);
@@ -1418,7 +1528,7 @@
       const isLast = consultorioIdx >= consultorioSteps.length - 1;
       btn.textContent = isLast ? 'Compartilhar esse momento ❤️' : 'Continuar ▶';
       btn.onclick = () => {
-        playTone(587, 0.08, 'square', 0.04);
+        playTone(587, 0.08, 'square', 0.05);
         if (isLast) {
           dialogPanel.classList.remove('active');
           showKissCutscene = true;
@@ -1507,7 +1617,7 @@
 
     function flipCard(card, item, samFace, sarahFace) {
       if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-      playTone(520, 0.08, 'square', 0.04);
+      playTone(520, 0.08, 'square', 0.06);
       card.classList.add('flipped');
 
       if (item.id === 'sam' && samFace) {
@@ -1526,7 +1636,7 @@
           a.classList.add('matched');
           b.classList.add('matched');
           matchedPairs++;
-          playTone(784, 0.14, 'triangle', 0.07);
+          playTone(784, 0.14, 'triangle', 0.10);
           flippedCards = [];
           memorySub.textContent = `Pares encontrados: ${matchedPairs} / ${memoryItems.length}`;
           if (matchedPairs === memoryItems.length) {
@@ -1536,7 +1646,7 @@
               foundEachOther = true;
               showParkSelfie = true;
               spawnHeartsBurst(canvas.width / 2, canvas.height / 2 - 40);
-              playTone(880, 0.3, 'triangle', 0.08);
+              playTone(880, 0.3, 'triangle', 0.12);
               btnNextStage.textContent = 'Ir para a Fase 6: O Único Estrago →';
               btnNextStage.classList.add('active');
             }, 650);
@@ -1553,26 +1663,42 @@
       }
     }
 
-    // === FASE 6: GUITAR HERO - REFRÃO "O ÚNICO ESTRAGO" ===
+    // === FASE 6: GUITAR HERO - REFRÃO "O ÚNICO ESTRAGO" (32 NOTAS) ===
     const chorusSequence = [
       { lane: 0, freq: 261.63, text: 'Teu jeito torto me endireita.' },
       { lane: 1, freq: 293.66, text: 'Teu jeito torto me endireita.' },
       { lane: 2, freq: 329.63, text: 'Teu jeito torto me endireita.' },
       { lane: 3, freq: 392.00, text: 'Teu jeito torto me endireita.' },
+      { lane: 2, freq: 329.63, text: 'Teu jeito torto me endireita.' },
+      { lane: 1, freq: 293.66, text: 'Teu jeito torto me endireita.' },
+      { lane: 0, freq: 261.63, text: 'Teu jeito torto me endireita.' },
+      { lane: 2, freq: 329.63, text: 'Teu jeito torto me endireita.' },
 
-      { lane: 2, freq: 392.00, text: 'Tua mania de quebrar o inteiro.' },
+      { lane: 3, freq: 392.00, text: 'Tua mania de quebrar o inteiro.' },
+      { lane: 2, freq: 349.23, text: 'Tua mania de quebrar o inteiro.' },
       { lane: 1, freq: 329.63, text: 'Tua mania de quebrar o inteiro.' },
       { lane: 0, freq: 293.66, text: 'Tua mania de quebrar o inteiro.' },
-      { lane: 3, freq: 261.63, text: 'Tua mania de quebrar o inteiro.' },
+      { lane: 1, freq: 329.63, text: 'Tua mania de quebrar o inteiro.' },
+      { lane: 2, freq: 392.00, text: 'Tua mania de quebrar o inteiro.' },
+      { lane: 3, freq: 440.00, text: 'Tua mania de quebrar o inteiro.' },
+      { lane: 1, freq: 392.00, text: 'Tua mania de quebrar o inteiro.' },
 
       { lane: 0, freq: 329.63, text: 'Você não é calmaria, é o erro que aceito,' },
       { lane: 2, freq: 349.23, text: 'Você não é calmaria, é o erro que aceito,' },
       { lane: 1, freq: 392.00, text: 'Você não é calmaria, é o erro que aceito,' },
       { lane: 3, freq: 440.00, text: 'Você não é calmaria, é o erro que aceito,' },
+      { lane: 2, freq: 392.00, text: 'Você não é calmaria, é o erro que aceito,' },
+      { lane: 0, freq: 329.63, text: 'Você não é calmaria, é o erro que aceito,' },
+      { lane: 1, freq: 349.23, text: 'Você não é calmaria, é o erro que aceito,' },
+      { lane: 3, freq: 392.00, text: 'Você não é calmaria, é o erro que aceito,' },
 
-      { lane: 1, freq: 392.00, text: 'o único estrago que eu quero no peito.' },
-      { lane: 2, freq: 349.23, text: 'o único estrago que eu quero no peito.' },
+      { lane: 3, freq: 440.00, text: 'o único estrago que eu quero no peito.' },
+      { lane: 2, freq: 392.00, text: 'o único estrago que eu quero no peito.' },
+      { lane: 1, freq: 349.23, text: 'o único estrago que eu quero no peito.' },
       { lane: 0, freq: 329.63, text: 'o único estrago que eu quero no peito.' },
+      { lane: 1, freq: 349.23, text: 'o único estrago que eu quero no peito.' },
+      { lane: 2, freq: 392.00, text: 'o único estrago que eu quero no peito.' },
+      { lane: 0, freq: 440.00, text: 'o único estrago que eu quero no peito.' },
       { lane: 3, freq: 523.25, text: 'o único estrago que eu quero no peito. ❤️' }
     ];
 
@@ -1587,7 +1713,7 @@
       rNotes = [];
       rhythmOverlay.classList.add('active');
       stageLabel.textContent = 'Fase 6: O Único Estrago';
-      rightLabel.textContent = '🎵 0 / 16';
+      rightLabel.textContent = `🎵 0 / ${chorusSequence.length}`;
       lyricBanner.textContent = '🎸 Toque as notas com A, S, D, F ou nos botões!';
 
       clearInterval(rhythmTimer);
@@ -1605,7 +1731,7 @@
         } else if (rNotes.length === 0) {
           finishStage6();
         }
-      }, 950);
+      }, 780);
     }
 
     function updateRhythm() {
@@ -1613,7 +1739,7 @@
       const boardH = rhythmBoard.clientHeight || 260;
       for (let i = rNotes.length - 1; i >= 0; i--) {
         const n = rNotes[i];
-        n.y += 2.3;
+        n.y += 2.5;
         n.el.style.top = n.y + 'px';
         if (n.y > boardH + 20) {
           n.el.remove();
@@ -1657,7 +1783,7 @@
       const boardH = rhythmBoard.clientHeight || 260;
       const targetY = boardH - 36;
       let hitIdx = -1;
-      let bestDist = 52;
+      let bestDist = 54;
 
       rNotes.forEach((n, idx) => {
         if (n.lane === lane) {
@@ -1671,31 +1797,51 @@
 
       if (hitIdx !== -1) {
         const n = rNotes[hitIdx];
-        playTone(n.freq, 0.35, 'triangle', 0.09);
+        playTone(n.freq, 0.42, 'triangle', 0.32);
+        playTone(n.freq * 2, 0.26, 'sine', 0.12);
         rScore++;
         rightLabel.textContent = `🎵 ${rScore} / ${chorusSequence.length}`;
         n.el.remove();
         rNotes.splice(hitIdx, 1);
       } else {
-        playTone(140, 0.08, 'sawtooth', 0.03);
+        playTone(140, 0.08, 'sawtooth', 0.10);
       }
     };
 
     function finishStage6() {
       rhythmActive = false;
       clearInterval(rhythmTimer);
-      playTone(523.25, 0.5, 'triangle', 0.09);
-      setTimeout(() => playTone(659.25, 0.5, 'triangle', 0.08), 180);
-      setTimeout(() => playTone(783.99, 0.7, 'triangle', 0.09), 360);
+      playTone(523.25, 0.55, 'triangle', 0.30);
+      setTimeout(() => playTone(659.25, 0.55, 'triangle', 0.30), 180);
+      setTimeout(() => playTone(783.99, 0.8, 'triangle', 0.32), 360);
       lyricBanner.textContent = `❤️ Parabéns! Você tocou "O Único Estrago" (${rScore}/${chorusSequence.length} notas)! ❤️`;
+      const retryBtn = document.getElementById('btnRetryStage6');
+      if (retryBtn) retryBtn.classList.add('active');
+      btnNextStage.textContent = 'Ver Créditos ❤️ →';
+      btnNextStage.classList.add('active');
+    }
+
+    function showCredits() {
+      stage = 7;
+      hideAllOverlays();
+      creditsOverlay.classList.add('active');
+      stageLabel.textContent = 'Fim • Créditos';
+      rightLabel.textContent = '❤️ Sam & Sarah';
       btnNextStage.textContent = '↺ Jogar Novamente desde o Início';
       btnNextStage.classList.add('active');
+      if (bgMusic) bgMusic.pause();
+      if (!isMuted && creditsMusic) {
+        creditsMusic.currentTime = 0;
+        creditsMusic.volume = 0.55;
+        creditsMusic.play().catch(() => {});
+      }
     }
 
     function avancarFase() {
       if (stage === 2) startStage3();
       else if (stage === 4) startStage5();
       else if (stage === 5) startStage6();
+      else if (stage === 6) showCredits();
       else {
         setupStage1();
         startMusic();
@@ -1758,7 +1904,7 @@
         const btn = document.createElement('button');
         btn.className = 'next-btn';
         btn.textContent = 'Continuar ▶';
-        btn.onclick = () => { playTone(587, 0.08, 'square', 0.04); stepIndex++; renderStep(); };
+        btn.onclick = () => { playTone(587, 0.08, 'square', 0.05); stepIndex++; renderStep(); };
         optionsBox.appendChild(btn);
       } else {
         step.options.forEach(opt => {
@@ -1766,7 +1912,7 @@
           btn.className = 'opt-btn';
           btn.textContent = opt.label;
           btn.onclick = () => {
-            playTone(659, 0.12, 'triangle', 0.06);
+            playTone(659, 0.12, 'triangle', 0.08);
             spawnHeartsBurst(npc.x + 60, GROUND_Y - 120);
             speakerEl.textContent = npc.name;
             dialogTextEl.textContent = opt.reply;
@@ -1790,6 +1936,7 @@
       else if (stage === 3) startStage4();
       else if (stage === 4) startStage5();
       else if (stage === 5) startStage6();
+      else if (stage === 6) showCredits();
       else {
         setupStage1();
         startMusic();
@@ -1804,7 +1951,7 @@
         if (e.code === 'KeyF' || e.code === 'ArrowRight') hitLane(3);
         return;
       }
-      if (!gameStarted || dialogOpen || stage === 3 || showKissCutscene || showParkSelfie || memoryActive) return;
+      if (!gameStarted || dialogOpen || stage === 3 || stage === 7 || showKissCutscene || showParkSelfie || memoryActive) return;
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); keys.jump = true; }
@@ -1817,7 +1964,7 @@
 
     function bindBtn(id, key) {
       const el = document.getElementById(id);
-      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen && stage !== 3 && !showKissCutscene && !showParkSelfie && !memoryActive && !rhythmActive) keys[key] = true; };
+      const down = (e) => { e.preventDefault(); initAudio(); if (gameStarted && !dialogOpen && stage !== 3 && stage !== 7 && !showKissCutscene && !showParkSelfie && !memoryActive && !rhythmActive) keys[key] = true; };
       const up = (e) => { e.preventDefault(); keys[key] = false; };
       el.addEventListener('touchstart', down, { passive: false });
       el.addEventListener('touchend', up, { passive: false });
@@ -1927,14 +2074,14 @@
         pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.15; pt.life--;
         if (pt.life <= 0) celebrationParticles.splice(i, 1);
       }
-      if (!gameStarted || dialogOpen || stage === 3 || stage === 6 || showKissCutscene || showParkSelfie || memoryActive) return;
+      if (!gameStarted || dialogOpen || stage === 3 || stage === 6 || stage === 7 || showKissCutscene || showParkSelfie || memoryActive) return;
 
       if (!foundEachOther) {
         const speed = 5.2;
         player.vx = 0; player.moving = false;
         if (keys.left) { player.vx = -speed; player.facing = -1; player.moving = true; }
         if (keys.right) { player.vx = speed; player.facing = 1; player.moving = true; }
-        if (keys.jump && player.onGround) { player.vy = -15.5; player.onGround = false; playTone(420, 0.11, 'square', 0.04); }
+        if (keys.jump && player.onGround) { player.vy = -15.5; player.onGround = false; playTone(420, 0.11, 'square', 0.05); }
 
         player.vy += 0.72;
         player.x += player.vx;
@@ -1951,7 +2098,7 @@
         hearts.forEach(h => {
           if (!h.collected && Math.hypot(player.x - h.x, (player.y - player.h * 0.55) - h.y) < 62) {
             h.collected = true;
-            playTone(784, 0.12, 'triangle', 0.07);
+            playTone(784, 0.12, 'triangle', 0.09);
             spawnHeartsBurst(h.x, h.y);
           }
           if (h.collected) count++;
@@ -1962,7 +2109,7 @@
             foundEachOther = true;
             btnNextStage.textContent = 'Ir para a Fase 3: WhatsApp →';
             btnNextStage.classList.add('active');
-            playTone(880, 0.25, 'triangle', 0.08);
+            playTone(880, 0.25, 'triangle', 0.10);
             spawnHeartsBurst(npc.x + 52, npc.y - 60);
           }
         } else if (stage === 5) {
@@ -1987,7 +2134,7 @@
       drawDanceScreen();
       drawSelectScreen();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (stage === 3 || stage === 6) return;
+      if (stage === 3 || stage === 6 || stage === 7) return;
 
       if (stage === 4 && showKissCutscene && beijoImg.complete && beijoImg.naturalWidth > 0) {
         ctx.drawImage(beijoImg, 0, 0, canvas.width, canvas.height);
