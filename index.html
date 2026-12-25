@@ -1283,7 +1283,11 @@
       bandejaSheet = img;
       setTimeout(() => { const c = removeBlackBg(img); if (c) bandejaSheet = c; }, 120);
     });
-    loadImageWithFallback(['sam_tocando_1.jpeg', 'sam_tocando_1.jpg', 'sam_tocando_1.png'], (img) => {
+  loadImageWithFallback([
+      'sam_tocando_1.jpeg', 'sam_tocando_1.jpg', 'sam_tocando_1.png',
+      'sam_tocando _1.jpeg', 'sam_tocando _1.jpg', 'sam_tocando _1.png',
+      'sam_tocando.jpeg', 'sam_tocando.jpg', 'sam_tocando.png'
+    ], (img) => {
       samTocandoSheet = img;
       setTimeout(() => { const c = removeBlackBg(img); if (c) samTocandoSheet = c; }, 100);
     });
@@ -1749,15 +1753,23 @@
 
       // Sam tocando violão (esquerda)
       const samRC = document.getElementById('samRhythmCanvas');
-      if (samRC && samTocandoSheet) {
+      // Sam tocando violão (esquerda) — com fallback para samSheet caso não carregue
+      const samRC = document.getElementById('samRhythmCanvas');
+      if (samRC) {
         const sctx = samRC.getContext('2d');
         sctx.clearRect(0, 0, samRC.width, samRC.height);
         sctx.imageSmoothingEnabled = false;
-        const angleIdx = Math.floor(frame / 18) % 3;
-        const sw = Math.floor(samTocandoSheet.width / 4);
-        const sh = samTocandoSheet.height;
         const bounce = Math.abs(Math.sin(frame * 0.14)) * -6;
-        sctx.drawImage(samTocandoSheet, angleIdx * sw, 0, sw, sh, 0, 10 + bounce, 160, 185);
+        if (samTocandoSheet) {
+          const angleIdx = Math.floor(frame / 18) % 3;
+          const sw = Math.floor(samTocandoSheet.width / 4);
+          const sh = samTocandoSheet.height;
+          sctx.drawImage(samTocandoSheet, angleIdx * sw, 0, sw, sh, 0, 10 + bounce, 160, 185);
+        } else if (samSheet) {
+          const beat = Math.floor(frame / 16) % 4;
+          const p = beat % 2 === 0 ? POSES.walk : POSES.jump;
+          drawRegionOn(sctx, samSheet, p, 80, 192 + bounce, 118, 150, beat >= 2);
+        }
       }
 
       // Sarah dançando e pulando (direita)
@@ -1843,8 +1855,14 @@
       else if (stage === 5) startStage6();
       else if (stage === 6) showCredits();
       else {
-        setupStage1();
-        startMusic();
+        hideAllOverlays();
+        gameStarted = false;
+        if (bgMusic) { bgMusic.pause(); bgMusic.currentTime = 0; }
+        coverEl.classList.remove('hidden');
+        selectScreenEl.classList.add('hidden');
+        stage = 1;
+        stageLabel.textContent = 'Fase 1: A Recepção';
+        rightLabel.textContent = 'Vá até a Sarah ◀';
       }
     }
 
