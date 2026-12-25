@@ -1856,6 +1856,7 @@
       else if (stage === 6) showCredits();
       else {
         hideAllOverlays();
+        lockScreen.classList.add('hidden');
         gameStarted = false;
         if (bgMusic) { bgMusic.pause(); bgMusic.currentTime = 0; }
         coverEl.classList.remove('hidden');
@@ -2259,7 +2260,7 @@
     const UNLOCK_TIME = new Date('2026-12-25T00:00:00-03:00').getTime();
     const lockScreen = document.getElementById('lockScreen');
     const countdownTimer = document.getElementById('countdownTimer');
-    const isTestMode = new URLSearchParams(window.location.search).get('teste') === '1';
+    const isTestMode = true;
 
     function updateCountdown() {
       if (isTestMode) {
