@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sam & Sarah: Nossa História</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -206,7 +209,8 @@
       z-index: 51;
       text-shadow: 1px 1px 0 #000;
     }
-    .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(12px, 1.9vw, 18px); }
 
     /* === PÁGINA 2: ESCOLHA DE PERSONAGEM === */
     .select-screen {
@@ -282,7 +286,92 @@
       margin-bottom: 2px;
       visibility: hidden;
     }
-    .select-card.selected .select-badge { visibility: visible; }
+    /* === PÁGINA 2: ESCOLHA DE PERSONAGEM === */
+    .select-screen {
+      position: absolute;
+      inset: 0;
+      background: #8fd3ff url('select_dia.jpeg') center / cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 18px 16px 20px;
+      z-index: 49;
+      pointer-events: auto;
+    }
+    .select-screen.hidden { display: none !important; }
+    .select-title {
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(13px, 2.3vw, 24px);
+      line-height: 1.3;
+      color: #ffe066;
+      text-shadow:
+        3px 3px 0 #7a2d4c,
+        -2px -2px 0 #1a1025,
+        2px -2px 0 #1a1025,
+        -2px 2px 0 #1a1025,
+        2px 2px 0 #1a1025,
+        0 6px 14px rgba(0,0,0,0.45);
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+    .select-cards {
+      display: flex;
+      gap: clamp(14px, 4vw, 48px);
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .select-card {
+      width: clamp(134px, 24vw, 224px);
+      background: rgba(58, 76, 128, 0.88);
+      border: 5px solid #cbd5f5;
+      border-radius: 14px;
+      padding: 8px 8px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .select-card.selected {
+      background: rgba(244, 197, 66, 0.94);
+      border-color: #fff3b0;
+      transform: scale(1.06);
+      box-shadow: 0 0 24px rgba(255, 224, 102, 0.95), 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .select-canvas {
+      display: block;
+      width: 100%;
+      height: clamp(110px, 20vw, 175px);
+      image-rendering: pixelated;
+    }
+    .select-name {
+      margin-top: 6px;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(11px, 1.8vw, 18px);
+      color: #fff;
+      text-shadow:
+        2px 2px 0 #1a1025,
+        -1px -1px 0 #1a1025,
+        1px -1px 0 #1a1025,
+        -1px 1px 0 #1a1025;
+      letter-spacing: 1px;
+    }
+    .select-badge {
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: 9px;
+      color: #1a1025;
+      background: #ffe066;
+      border: 2px solid #1a1025;
+      border-radius: 6px;
+      padding: 3px 6px;
+      margin-bottom: 2px;
+      visibility: hidden;
+    }
+    .select-card.selected .select-badge { visibility: visible; } { visibility: visible; }
 
     /* Diálogo compacto no TOPO */
     .dialog-panel {
